@@ -1,24 +1,5 @@
 @import "tailwindcss";
 
-@font-face {
-  font-family: "X";
-  font-weight: 400;
-  font-display: swap;
-  src: url("/dd.woff2") format("woff2");
-}
-@font-face {
-  font-family: "X";
-  font-weight: 500;
-  font-display: swap;
-  src: url("/dd.woff2") format("woff2");
-}
-@font-face {
-  font-family: "JetBrains Mono";
-  font-weight: 400;
-  font-display: swap;
-  src: url("/JetBrainsMono-Regular.woff2") format("woff2");
-}
-
 /* rauno.me 실제 CSS 변수 (Stitches + display-p3) */
 :root {
   --fonts-body: "X", "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;

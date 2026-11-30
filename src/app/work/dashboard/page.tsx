@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Check, Plus } from "lucide-react";
 import { Minimap } from "@/components/Minimap";
+import { assetPath } from "@/data/dongyeong";
 
 const STACK_CARDS = ["Python", "FastAPI", "Apify", "Gemini", "SQLite"];
 
@@ -197,7 +198,7 @@ export default function DashboardShowcasePage() {
 
             <div className="mt-16">
               <a
-                href="/assets/dashboard.webp"
+                href={assetPath("/assets/dashboard.webp")}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="block overflow-hidden border"
@@ -208,7 +209,7 @@ export default function DashboardShowcasePage() {
                 }}
               >
                 <img
-                  src="/assets/dashboard.webp"
+                  src={assetPath("/assets/dashboard.webp")}
                   alt="매거진 AI 분석 대시보드 실제 작업 화면"
                   className="block w-full"
                 />

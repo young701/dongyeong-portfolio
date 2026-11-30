@@ -1,5 +1,11 @@
 // 임동영님의 검증된 프로젝트 상세·Brewit 앱 정보·Blender MCP 및 멀티 툴 역량을 단일 데이터로 관리합니다.
 
+// GitHub Pages(/dongyeong-portfolio)와 로컬(/) 모두에서 정적 이미지 경로가 깨지지 않도록 접두사를 붙입니다.
+export const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH || "";
+export function assetPath(path: string): string {
+  return `${BASE_PATH}${path}`;
+}
+
 export interface DongyeongProject {
   slug: string;
   title: string;
@@ -89,7 +95,7 @@ export const PROJECTS: DongyeongProject[] = [
     ],
     tags: ["Python", "FastAPI", "Apify", "Gemini", "SQLite"],
     href: "/work/dashboard",
-    image: "/assets/dashboard.webp",
+    image: assetPath("/assets/dashboard.webp"),
     note: "화면 속 참고 계정의 수치는 지원자 개인의 콘텐츠 성과가 아니며, 조사 시간 단축이나 반응 개선은 측정 조건 확인 전까지 성과로 기재하지 않습니다.",
   },
   {
@@ -105,7 +111,7 @@ export const PROJECTS: DongyeongProject[] = [
       "6열 Index 아카이브 표, 연도·출판사 필터, 커서 추적 표지 미리보기, 하단 스크롤 다음 도서 전환(NextPageTrigger)을 구현했습니다.",
     ],
     tags: ["TypeScript", "Three.js", "Vite", "WebGL"],
-    image: "/assets/book-desktop.jpg",
+    image: assetPath("/assets/book-desktop.jpg"),
   },
   {
     slug: "brewit",
@@ -133,7 +139,7 @@ export const PROJECTS: DongyeongProject[] = [
     ],
     tags: ["Next.js", "Gemini API", "Vercel"],
     href: "/work/slot-machine",
-    image: "/assets/danwoong.png",
+    image: assetPath("/assets/danwoong.png"),
   },
   {
     slug: "multicultural-sns-campaign",
@@ -262,7 +268,7 @@ export const CRAFT_ITEMS: DongyeongCraftItem[] = [
     theme: "light",
     position: "bottom",
     aspect: 1184 / 824,
-    image: "/assets/dashboard.webp",
+    image: assetPath("/assets/dashboard.webp"),
     badge: "Featured",
     summary: "참고 매거진 게시물 수집·지표 비교·AI 분석·저장 자료 조회를 연결한 개인 제작 대시보드.",
     details: [
@@ -279,7 +285,7 @@ export const CRAFT_ITEMS: DongyeongCraftItem[] = [
     theme: "light",
     position: "bottom",
     aspect: 16 / 10,
-    image: "/assets/book-desktop.jpg",
+    image: assetPath("/assets/book-desktop.jpg"),
     badge: "3D WebGL",
     summary: "달 출판사 실도서 30권을 3D 단행본(책등·책날개·휘날리는 속지)과 물리 던지기 인터랙션으로 구현.",
     details: [
@@ -324,7 +330,7 @@ export const CRAFT_ITEMS: DongyeongCraftItem[] = [
     theme: "light",
     position: "top",
     aspect: 1.15,
-    image: "/assets/danwoong.png",
+    image: assetPath("/assets/danwoong.png"),
     badge: "Live",
     summary: "Gemini API로 50개 실습 주제를 미리 받아 지연 없이 뽑아주는 해커톤 주제 추첨 웹 앱.",
     details: [
@@ -340,7 +346,7 @@ export const CRAFT_ITEMS: DongyeongCraftItem[] = [
     theme: "dark",
     position: "bottom",
     aspect: 16 / 10,
-    image: "/assets/book-intro.jpg",
+    image: assetPath("/assets/book-intro.jpg"),
     badge: "Prototype",
     summary: "4초 임계 감쇠 스프링 카운터와 3.1초 커튼 곡률(border-radius: 60px) 해제·3D 링 6회전 동기화.",
     details: [
@@ -355,7 +361,7 @@ export const CRAFT_ITEMS: DongyeongCraftItem[] = [
     theme: "light",
     position: "bottom",
     aspect: 9 / 14,
-    image: "/assets/book-mobile.jpg",
+    image: assetPath("/assets/book-mobile.jpg"),
     badge: "Responsive",
     summary: "터치 기기(pointer: coarse)에서 앞쪽 카드를 자동 추적하고 세로 스택 아카이브로 전환되는 모바일 레이아웃.",
     details: [
@@ -483,7 +489,7 @@ export const NOTES: DongyeongNote[] = [
     blocks: [
       {
         type: "img",
-        src: "/assets/profile.webp",
+        src: assetPath("/assets/profile.webp"),
       },
       {
         type: "h2",

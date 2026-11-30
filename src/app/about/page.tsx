@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Plus, Printer } from "lucide-react";
-import { CAPABILITY_GROUPS, NOTES, PROFILE, PROJECTS } from "@/data/dongyeong";
+import { assetPath, CAPABILITY_GROUPS, NOTES, PROFILE, PROJECTS } from "@/data/dongyeong";
 import { Minimap } from "@/components/Minimap";
 
 const PRINCIPLE_WALL = [
@@ -192,7 +192,7 @@ export default function AboutPage() {
               </div>
 
               <img
-                src="/assets/profile.webp"
+                src={assetPath("/assets/profile.webp")}
                 alt="임동영 프로필 사진"
                 className="h-[150px] w-[116px] shrink-0 rounded-md border object-cover"
                 style={{ borderColor: "var(--colors-gray6)" }}

@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import svgs from "@/data/svgs.json";
-import { PROFILE, SLOT_DEMO_TOPICS } from "@/data/dongyeong";
+import { assetPath, PROFILE, SLOT_DEMO_TOPICS } from "@/data/dongyeong";
 import { Minimap } from "@/components/Minimap";
 
 // history-of-software-design의 에디토리얼 + 인터랙티브 전시 구조를 유지하고, 동영님의 'Gemini 해커톤 슬롯머신' 체험 전시로 교체했습니다.
@@ -48,7 +48,7 @@ export default function SlotMachineShowcasePage() {
             dangerouslySetInnerHTML={{ __html: svgs.history }}
           />
           <img
-            src="/assets/dankook-logo.png"
+            src={assetPath("/assets/dankook-logo.png")}
             alt="단국대학교 시그니처"
             className="h-9 w-auto opacity-80"
           />
@@ -93,7 +93,7 @@ export default function SlotMachineShowcasePage() {
             }}
           >
             <img
-              src="/assets/danwoong.png"
+              src={assetPath("/assets/danwoong.png")}
               alt="단웅이 캐릭터"
               className="mb-4 h-24 w-auto object-contain"
             />

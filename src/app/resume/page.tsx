@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { ArrowLeft, ArrowUpRight, Mail, MapPin, Phone, Printer } from "lucide-react";
 import { Minimap } from "@/components/Minimap";
-import { CAPABILITY_GROUPS, PROFILE } from "@/data/dongyeong";
+import { assetPath, CAPABILITY_GROUPS, PROFILE } from "@/data/dongyeong";
 
 // 최신 5페이지 피그마 이력서·자기소개서 전문을 현재 사이트의 다크/라이트 디자인 시스템과 인쇄 레이아웃에 맞춰 100% 반영했습니다.
 
@@ -329,7 +329,7 @@ export default function ResumePage() {
             </div>
 
             <img
-              src="/assets/profile.webp"
+              src={assetPath("/assets/profile.webp")}
               alt="임동영 프로필 사진"
               className="h-32 w-26 shrink-0 rounded-xl border object-cover"
               style={{ borderColor: "var(--colors-gray6)" }}
