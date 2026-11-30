@@ -183,9 +183,11 @@ export default function AboutPage() {
                   style={{ color: "var(--colors-gray11)", fontFamily: "var(--fonts-mono)" }}
                 >
                   <div>학력 · {PROFILE.school}</div>
-                  <div>졸업 예정 · 2028.02</div>
+                  <div>졸업 예정 · {PROFILE.graduation}</div>
+                  <div>학점 · {PROFILE.gpa}</div>
                   <div>이메일 · {PROFILE.email}</div>
-                  <div>생년월일 · 2003.05.22</div>
+                  <div>연락처 · {PROFILE.phone}</div>
+                  <div>생년월일 · {PROFILE.birthDate}</div>
                 </dl>
               </div>
 
@@ -408,7 +410,7 @@ export default function AboutPage() {
                 className="inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-xs font-medium hover:opacity-75"
                 style={{ borderColor: "var(--colors-gray6)", color: "var(--colors-gray12)" }}
               >
-                <span>인쇄용 1쪽 이력서 보기</span>
+                <span>이력서·자기소개서 전문 보기</span>
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>

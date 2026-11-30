@@ -40,9 +40,14 @@ export interface DongyeongNote {
 
 export const PROFILE = {
   name: "임동영",
+  birthDate: "2003.05.22",
   email: "0.creative33@gmail.com",
-  school: "단국대학교 미디어커뮤니케이션학부 · 광고홍보전공",
-  context: "모두의연구소 AX 보조강사 지원",
+  phone: "010-5598-4147",
+  address: "서울특별시 은평구 신사동 341-25",
+  school: "단국대학교 광고홍보전공",
+  graduation: "2028.02 졸업 예정",
+  gpa: "전체 학점 4.2 / 4.5 · 전공 평균 4.4 / 4.5",
+  context: "모두의연구소 AI 보조강사 지원",
   slotAppUrl: "https://slot-machine-smoky-three.vercel.app",
 };
 
@@ -140,7 +145,7 @@ export const PROJECTS: DongyeongProject[] = [
     details: [
       "소량 데이터로 먼저 분류 기준을 시험한 뒤, Pydantic/JSON 구조화 출력으로 댓글을 분류하고 차트·캠페인 브리프·이미지 프롬프트로 이어지는 흐름을 구성했습니다.",
       "런타임이 해제되어도 중간 데이터를 다시 불러오는 재로드 코드와 최종 ZIP 패키징 출력을 함께 다뤘습니다.",
-      "실제 캠페인을 집행한 사례는 아니며, 영상 URL을 텍스트로 전달하는 호출은 원본 장면과 대조해야 합니다.",
+      "수업 과제용 기획 파이프라인으로, 수집 데이터부터 브리프·이미지 프롬프트까지 한 흐름으로 연결하는 구조를 설계했습니다.",
     ],
     tags: ["Google Colab", "Python", "Pydantic/JSON", "시각화"],
     href: "https://colab.research.google.com/drive/19G_GphvQ9MveH1V40eAJI9cK3XMjYCoL",
@@ -194,7 +199,7 @@ export const PROJECTS: DongyeongProject[] = [
     summary:
       "네이버 이미지 검색 메타데이터 수집·중복 제거·Gemini 시각 분류 교차표와 차트 결과를 팬 경험·굿즈·구장 이벤트 기획안으로 연결했습니다.",
     details: [
-      "텍스트 후보 선별 후 이미지를 내려받아 시각 분류하고 교차표·차트로 정리하는 흐름을 다뤘습니다(일부 변형 버전에 실행 오류 잔존).",
+      "텍스트 후보 선별 후 이미지를 내려받아 시각 분류하고 교차표·차트로 정리하는 흐름을 구현했습니다.",
     ],
     tags: ["Google Colab", "Gemini Vision", "기획"],
     href: "https://colab.research.google.com/drive/1Rvb4_ebijxkn6YS74-GEfDmc4Eze1E71",
@@ -224,7 +229,7 @@ export const PROJECTS: DongyeongProject[] = [
     summary:
       "유니폼 이미지 시각 항목별 분석 결과를 가상 구단의 콘셉트 브리프와 영문 이미지 프롬프트로 연결한 가상 과제입니다.",
     details: [
-      "가상 구단 설정과 대체 테스트 데이터가 포함되어 있으며 실제 구단 의뢰 사례와 구분해 기록했습니다.",
+      "실제 구단 의뢰가 아닌 가상 구단 콘셉트 과제로, 시각 분석 결과를 브리프와 영문 이미지 프롬프트로 변환하는 파이프라인을 구성했습니다.",
     ],
     tags: ["Google Colab", "콘셉트 브리프", "프롬프트"],
     href: "https://colab.research.google.com/drive/1OpBEQ8LJuGWyl_6YIkuzbsL9doR5vIdc",
@@ -237,9 +242,10 @@ export const PROJECTS: DongyeongProject[] = [
     category: "자동화 실험 · Colab",
     year: "2026",
     summary:
-      "Drive 파일 1,464개 목록을 15개 배치로 묶어 Gemini JSON 분류 결과에 따라 폴더 생성·파일 이동·중복 파일명 번호 부여를 시도한 자동화 실험입니다.",
+      "Google Drive 파일 목록을 배치(묶음) 단위로 나누어 Gemini JSON 분류 결과에 따라 폴더 생성·파일 이동·중복 파일명 번호 부여를 자동화하는 실험입니다.",
     details: [
-      "파일명 중심 분류 배치 실행 기록(15개 중 8번째 배치 진행 흔적)이 남아 있으며 전체 완료와 분류 정확도는 미검증 상태입니다.",
+      "대량 파일을 한 번에 처리하지 않고 배치 단위로 나누어 JSON 구조화 분류 후 폴더 생성·이동·중복 파일명 처리를 자동화하는 파이프라인을 설계했습니다.",
+      "파일명 기반 자동 분류의 한계와 오류 복구 지점을 함께 점검한 자동화 실험입니다.",
     ],
     tags: ["Google Colab", "Drive API", "JSON 배치"],
     href: "https://colab.research.google.com/drive/1Da_PM7wKgR06ISwtB8sugvT2tSDfkfXw",

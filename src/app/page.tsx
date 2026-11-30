@@ -11,10 +11,11 @@ const STEP = 1240; // rauno.me 실제 프레임 간격 (1200 + 40)
 const TOTAL_FRAMES = 6;
 const MAX_SCROLL = (TOTAL_FRAMES - 1) * STEP; // 6200px
 
-// slide 시트별 최대 이동량(px): 1=About, 2=Work
+// slide 시트별 최대 이동량(px): 1=About, 2=Work, 3=Resume
 const SLIDE_CONFIG: Record<number, number> = {
   1: 527,
   2: 460,
+  3: 720,
 };
 
 function clamp(v: number, min: number, max: number) {
@@ -60,6 +61,7 @@ export default function RaunoCloneHome() {
   const slideSprings = useRef<Record<number, { x: number; v: number }>>({
     1: { x: 0, v: 0 },
     2: { x: 0, v: 0 },
+    3: { x: 0, v: 0 },
   });
   const rafRef = useRef<number>(0);
   const lastTimeRef = useRef<number>(0);
@@ -368,14 +370,14 @@ export default function RaunoCloneHome() {
               </div>
             </Link>
 
-            {/* Frame 3 (left: 3720): Resume (이력서 · Figma v3 4쪽) */}
+            {/* Frame 3 (left: 3720): Resume (About·Work와 동일한 초대형 슬라이드 타이포) */}
             <Link
               href="/resume"
               onClick={guardDragClick}
               className="rauno-frame"
-              data-variant="default"
+              data-variant="slide"
               style={{ left: STEP * 3 }}
-              aria-label="이력서 (Resume)"
+              aria-label="Resume · 이력서 및 자기소개서"
             >
               <div
                 ref={(el) => {
@@ -383,25 +385,16 @@ export default function RaunoCloneHome() {
                 }}
                 className="rauno-label"
               >
-                Resume · 이력서
+                Resume
               </div>
-              <div className="rauno-sheet flex flex-col justify-between p-16">
+              <div className="rauno-sheet">
                 <div
-                  className="flex items-center justify-between text-[26px]"
-                  style={{ color: "var(--colors-gray11)", fontFamily: "var(--fonts-mono)" }}
+                  ref={(el) => {
+                    slideRefs.current[3] = el;
+                  }}
+                  className="rauno-contents"
                 >
-                  <span>RESUME · 2026</span>
-                  <span>AX PORTFOLIO</span>
-                </div>
-                <div
-                  className="text-[220px] font-normal leading-none tracking-[-0.05em]"
-                  style={{ color: "var(--colors-gray12)" }}
-                >
-                  Resume
-                </div>
-                <div className="flex items-center justify-between text-[30px]" style={{ color: "var(--colors-gray11)" }}>
-                  <span>임동영 · 단국대 광고홍보전공</span>
-                  <span>이력서 · 자기소개서 ↗</span>
+                  <h3 aria-hidden="true">Resume</h3>
                 </div>
               </div>
             </Link>

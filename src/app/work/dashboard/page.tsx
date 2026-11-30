@@ -17,7 +17,7 @@ const DASHBOARD_DECISIONS = [
   {
     name: "별도 AI 분석 · 저장",
     role: "STORE.PY · ACCOUNTS / AI_SAVED",
-    quote: "AI 분석은 자료 조회와 별도로 요청하며, 저장된 계정 자료(7건)와 AI 분석 결과(11건)를 분리 보관해 언제든 다시 읽고 비교할 수 있습니다.",
+    quote: "AI 분석은 자료 조회와 별도로 요청하며, 수집한 계정 자료(accounts)와 AI 분석 결과(ai_saved)를 분리 보관해 언제든 다시 읽고 비교할 수 있습니다.",
   },
   {
     name: "비공개 좋아요 제외",
@@ -386,7 +386,7 @@ export default function DashboardShowcasePage() {
 
             <ul className="mt-6 space-y-4">
               {[
-                "읽기 전용 복제 DB에서 저장된 계정 자료 7건 · AI 분석 결과 11건 조회 동작 확인",
+                "수집 계정 자료(accounts)와 AI 분석 결과(ai_saved)를 SQLite에 분리 저장하고 재조회하는 구조 구현",
                 "비공개 좋아요 제외 및 평균·중앙값 동시 표시 계산 기준 구현",
                 "일부 이미지 URL 만료 및 저장 시점 차이에 따른 재검토 필요성 명시",
                 "조사 시간 단축·반응 개선 등 미측정 수치는 성과로 기재하지 않음",
