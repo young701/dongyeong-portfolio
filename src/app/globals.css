@@ -1,0 +1,770 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: "X";
+  font-weight: 400;
+  font-display: swap;
+  src: url("/dd.woff2") format("woff2");
+}
+@font-face {
+  font-family: "X";
+  font-weight: 500;
+  font-display: swap;
+  src: url("/dd.woff2") format("woff2");
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  font-weight: 400;
+  font-display: swap;
+  src: url("/JetBrainsMono-Regular.woff2") format("woff2");
+}
+
+/* rauno.me 실제 CSS 변수 (Stitches + display-p3) */
+:root {
+  --fonts-body: "X", "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --fonts-mono: "JetBrains Mono", Menlo, monospace;
+  --fonts-serif: Georgia, serif;
+  --red: rgb(244, 40, 0);
+  --green: rgb(0, 175, 63);
+  --blue: rgb(5, 111, 247);
+  --yellow: #b3ff53;
+  --yellow-high-contrast: #b3ff53;
+  --orange: #b3ff53;
+  --orange2: #b3ff53;
+  --accent: #b3ff53;
+  --accent-ink: #111111;
+  --colors-focus: #b3ff53;
+  --colors-red: #ff484c;
+  --radii-round: 9999px;
+}
+
+@supports (color: color(display-p3 1 1 1)) {
+  :root {
+    --red: color(display-p3 0.94 0.19 0.04);
+    --green: color(display-p3 0.083 0.75 0.283);
+    --blue: color(display-p3 0.071 0.442 0.945);
+    --yellow: color(display-p3 0.72 1 0.3);
+    --yellow-high-contrast: color(display-p3 0.72 1 0.3);
+    --orange: color(display-p3 0.72 1 0.3);
+    --orange2: color(display-p3 0.72 1 0.3);
+    --accent: color(display-p3 0.72 1 0.3);
+  }
+}
+
+:root,
+[data-theme="light"] {
+  --colors-gray1: hsl(0 0% 99%);
+  --colors-gray2: hsl(0 0% 97.3%);
+  --colors-gray3: hsl(0 0% 95.1%);
+  --colors-gray4: hsl(0 0% 93%);
+  --colors-gray6: hsl(0 0% 88.7%);
+  --colors-gray9: hsl(0 0% 56.1%);
+  --colors-gray11: hsl(0 0% 43.5%);
+  --colors-gray12: hsl(0 0% 9%);
+  --sheet-bg: #ffffff;
+  --debug-stroke: #000000;
+  --accent-text: #3d7200;
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --colors-gray1: hsl(0 0% 8.5%);
+  --colors-gray2: hsl(0 0% 11%);
+  --colors-gray3: hsl(0 0% 13.6%);
+  --colors-gray4: hsl(0 0% 15.8%);
+  --colors-gray6: hsl(0 0% 20.5%);
+  --colors-gray9: hsl(0 0% 43.9%);
+  --colors-gray11: hsl(0 0% 62.8%);
+  --colors-gray12: hsl(0 0% 93%);
+  --sheet-bg: #0c0c0c;
+  --debug-stroke: #ffffff;
+  --accent-text: #b3ff53;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  font-family: var(--fonts-body);
+  background: var(--colors-gray1);
+  color: var(--colors-gray12);
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* ===== rauno.me Index Sheet Canvas (네이티브 스크롤 + GPU 합성 최적화) ===== */
+html:has(main[data-sheet="index"]) {
+  background: var(--colors-gray4);
+  scrollbar-width: none;
+  overscroll-behavior: none;
+}
+
+html:has(main[data-sheet="index"])::-webkit-scrollbar {
+  display: none;
+}
+
+html:has(main[data-sheet="index"]) body {
+  background: var(--colors-gray4);
+  overscroll-behavior: none;
+}
+
+.rauno-index {
+  position: relative;
+  min-width: 100vw;
+  min-height: 100vh;
+  background: var(--colors-gray4);
+  user-select: none;
+}
+
+.rauno-ghost {
+  pointer-events: none;
+  user-select: none;
+}
+
+.rauno-center {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate3d(-50%, -50%, 0);
+  transform-origin: center center;
+  will-change: transform;
+}
+
+.rauno-frames {
+  position: relative;
+  width: 1200px;
+  height: 720px;
+  transform-origin: center center;
+  will-change: transform;
+}
+
+.rauno-main-container {
+  position: relative;
+  width: 1200px;
+  height: 720px;
+  animation: mainPop 0.65s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes mainPop {
+  from { transform: scale(0.05); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.rauno-frame {
+  position: absolute;
+  top: 0;
+  width: 1200px;
+  height: 720px;
+  outline: 0;
+  user-select: none;
+}
+
+.rauno-frame:not([data-variant="main"]) {
+  opacity: 0;
+  animation: fadeFrames 0.35s ease-in-out 0.8s forwards;
+}
+
+.rauno-index[data-cancel-animation="true"] .rauno-frame:not([data-variant="main"]) {
+  animation-delay: 0s;
+}
+
+@keyframes fadeFrames {
+  to { opacity: 1; }
+}
+
+.rauno-label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  font-size: 14px;
+  color: var(--colors-gray11);
+  transform-origin: top left;
+  transform: translate3d(0, -28px, 0);
+  white-space: nowrap;
+  will-change: transform;
+}
+
+.rauno-sheet {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: var(--sheet-bg);
+  overflow-x: clip;
+  overflow-y: hidden;
+  contain: layout style paint;
+}
+
+.rauno-sheet-yellow {
+  width: 100%;
+  height: 100%;
+  background: var(--yellow);
+  overflow: hidden;
+  contain: layout style paint;
+}
+
+/* Frame 0: Main Intro */
+.rauno-main {
+  padding: 64px;
+  display: flex;
+  align-items: center;
+  gap: 64px;
+  color: var(--colors-gray12);
+}
+
+.rauno-circle-yellow {
+  background: var(--yellow);
+  height: 100%;
+  position: absolute;
+  right: 0;
+  top: 0;
+  border-radius: var(--radii-round);
+  aspect-ratio: 1 / 1;
+  transform: scale(0);
+  animation: scaleIn 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) 0.4s forwards;
+}
+
+@keyframes scaleIn {
+  from { transform: scale(0); }
+  to { transform: scale(1); }
+}
+
+.rauno-clip {
+  display: block;
+  overflow: hidden;
+  line-height: 1.08;
+}
+
+.rauno-clip[data-offset="true"] {
+  margin-left: 64px;
+}
+
+.rauno-clip > span {
+  display: inline-block;
+  font-size: 85px;
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  color: var(--colors-gray12);
+  animation: clipUp 0.72s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes clipUp {
+  from { transform: translateY(105px); }
+  to { transform: translateY(0); }
+}
+
+/* Slide contents */
+.rauno-contents {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  will-change: transform;
+}
+
+.rauno-contents h3 {
+  font-size: 720px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  white-space: nowrap;
+  color: var(--colors-gray12);
+  margin: 0;
+}
+
+.rauno-circle-orange {
+  background: var(--orange);
+  height: 100%;
+  border-radius: var(--radii-round);
+  aspect-ratio: 1 / 1;
+  flex-shrink: 0;
+}
+
+.rauno-center-svg {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  width: 100%;
+}
+
+.rauno-center-svg svg[data-icon="history"] {
+  height: 50%;
+  width: auto;
+  flex-shrink: 0;
+}
+
+/* Contact sheet */
+.rauno-contact {
+  --padding: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+.rauno-contact a,
+.rauno-contact button {
+  font-size: 85px;
+  font-weight: 400;
+  color: var(--colors-gray12);
+  border-radius: 12px;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+
+.rauno-contact button {
+  cursor: copy;
+}
+
+.rauno-contact a:hover,
+.rauno-contact button:hover {
+  opacity: 0.55;
+}
+
+.rauno-contact a[data-position="top-left"] { position: absolute; top: var(--padding); left: var(--padding); }
+.rauno-contact a[data-position="top-right"] { position: absolute; top: var(--padding); right: var(--padding); }
+.rauno-contact a[data-position="bottom-left"] { position: absolute; bottom: var(--padding); left: var(--padding); }
+.rauno-contact a[data-position="bottom-right"] { position: absolute; bottom: var(--padding); right: var(--padding); }
+
+.rauno-email-stack {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  height: 105px;
+}
+
+.rauno-email-stack > span {
+  grid-area: 1 / 1;
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.25s ease;
+}
+
+/* Yellow manifesto */
+.rauno-yellow-content {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  padding: 50px;
+}
+
+.rauno-yellow-content p {
+  font-size: 75px;
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  color: #111111;
+  margin: 0;
+}
+
+/* Center crosshair */
+.rauno-cross {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  mix-blend-mode: difference;
+  cursor: pointer;
+  z-index: 40;
+  background: transparent;
+  border: 0;
+  padding: 6px;
+}
+
+/* ===== Wireframe Debug Mode (data-debug="true" 1:1 재현) ===== */
+.rauno-index[data-debug="true"] .rauno-circle-yellow,
+.rauno-index[data-debug="true"] .rauno-circle-orange,
+.rauno-index[data-debug="true"] .rauno-sheet,
+.rauno-index[data-debug="true"] .rauno-sheet-yellow {
+  background: transparent !important;
+  border: 1px solid var(--debug-stroke) !important;
+}
+
+.rauno-index[data-debug="true"] .rauno-clip > span,
+.rauno-index[data-debug="true"] .rauno-contents h3,
+.rauno-index[data-debug="true"] .rauno-contact a,
+.rauno-index[data-debug="true"] .rauno-contact button,
+.rauno-index[data-debug="true"] .rauno-yellow-content p {
+  color: transparent !important;
+  -webkit-text-stroke: 1px var(--debug-stroke);
+}
+
+.rauno-index[data-debug="true"] svg path {
+  stroke: var(--debug-stroke) !important;
+  fill: transparent !important;
+  stroke-width: 2px !important;
+}
+
+/* ===== Top Minimap (rauno.me top: 64px 1:1 재현) ===== */
+.rauno-minimap {
+  position: fixed;
+  top: 64px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 50;
+  display: flex;
+  align-items: flex-end;
+  gap: 9px;
+}
+
+.rauno-minimap-line {
+  width: 1px;
+  height: 18px;
+  background: var(--colors-gray9);
+  transition: opacity 0.15s ease-in-out;
+}
+
+.rauno-minimap-tracker {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 30px;
+  height: 18px;
+  border: 1px solid var(--colors-gray9);
+  background: transparent;
+  will-change: transform;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.rauno-minimap-tracker[data-active="true"] {
+  background: var(--yellow);
+  border-color: var(--yellow);
+}
+
+/* ===== rauno.me/notes (Field Notes 실제 CSS 1:1 재현) ===== */
+.notes-root {
+  --viewport-height: 100vh;
+  --blob-width: min(100.8vw, 1163px, calc(var(--viewport-height) * 1.96));
+  --blob-height: calc(var(--blob-width) * 379 / 831);
+  --peek: calc(var(--blob-height) * 0.4);
+  position: relative;
+  overflow-x: hidden;
+  background: var(--sheet-bg);
+}
+
+@supports (height: 100svh) {
+  .notes-root {
+    --viewport-height: 100svh;
+  }
+}
+
+.notes-label {
+  position: fixed;
+  top: 45px;
+  left: 45px;
+  z-index: 10;
+  margin: 0;
+  font-size: 17px;
+  color: var(--colors-gray9);
+}
+
+.notes-item {
+  display: grid;
+  place-items: center;
+  height: var(--viewport-height);
+  color: inherit;
+  text-decoration: none;
+  outline: none;
+}
+
+.notes-item:not(:last-child) {
+  margin-bottom: calc(var(--blob-height) / 2 - var(--peek) - var(--viewport-height) / 2);
+}
+
+.notes-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--blob-width);
+  height: var(--blob-height);
+}
+
+.notes-blob {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.14s ease;
+}
+
+.notes-blob svg {
+  width: 100%;
+  height: 100%;
+}
+
+.notes-item:hover .notes-blob,
+.notes-item:focus-visible .notes-blob {
+  opacity: 1;
+}
+
+.notes-number {
+  position: relative;
+  color: var(--colors-red);
+  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.notes-item:hover .notes-number {
+  transform: scale(1.04);
+}
+
+@media (max-width: 960px) {
+  .notes-label {
+    position: relative;
+    top: unset;
+    left: unset;
+    width: 100%;
+    text-align: center;
+    padding-top: 100px;
+    font-size: 15px;
+  }
+}
+
+/* ===== Devouring Details (673f74fe2372d648.css 실제 수치·모션 1:1 재현) ===== */
+.dd-root {
+  background: var(--colors-gray4);
+  --sheet-padding: 128px;
+  --section-gap: 100px;
+  --media-radius: 24px;
+  --p-fs: 24px;
+  --p-lh: 40px;
+  --h-fs: 32px;
+  --h-lh: 36px;
+}
+
+.dd-container {
+  max-width: clamp(760px, 80vw, 1200px);
+  padding-top: 128px;
+  margin-inline: auto;
+}
+
+.dd-sheet {
+  background: var(--sheet-bg);
+  padding: var(--sheet-padding);
+}
+
+.dd-body-text {
+  font-size: var(--p-fs);
+  line-height: var(--p-lh);
+  font-weight: 500;
+  color: var(--colors-gray12);
+}
+
+.dd-body-text strong,
+.dd-body-text a {
+  color: var(--colors-gray11);
+  font-weight: 500;
+}
+
+.dd-section-title {
+  position: relative;
+  font-size: var(--h-fs);
+  line-height: var(--h-lh);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--colors-gray12);
+}
+
+.dd-section-indicator {
+  position: absolute;
+  left: -36px;
+  top: 6px;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: var(--orange2);
+}
+
+/* 홀짝 명도 교차 + 블러-포커스 + 하단 페이드 동시 해제 */
+.dd-testimonials {
+  position: relative;
+  font-size: 28px;
+  line-height: 1.56;
+  letter-spacing: -0.02em;
+  font-weight: 500;
+  color: var(--colors-gray11);
+  overflow-y: clip;
+  transition: max-height 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.dd-testimonials > span:nth-child(odd) > a {
+  color: var(--colors-gray12);
+}
+
+.dd-testimonials a {
+  position: relative;
+  display: inline;
+  border-radius: 6px;
+  padding-block: 4px;
+  transition: filter 0.15s ease-out, opacity 0.15s ease-out, color 0.15s ease-out;
+}
+
+.dd-testimonials:has(a:hover) a:not(:hover),
+.dd-testimonials:has(a:focus-visible) a:not(:focus-visible) {
+  filter: blur(4px);
+  opacity: 0.2;
+}
+
+.dd-testimonials:has(a:hover) [data-fade="true"],
+.dd-testimonials:has(a:focus-visible) [data-fade="true"] {
+  opacity: 0;
+}
+
+.dd-testimonial-meta {
+  position: absolute;
+  bottom: -2px;
+  margin-left: 10px;
+  display: inline-flex;
+  flex-direction: column;
+  font-family: var(--fonts-mono);
+  font-size: 12px;
+  line-height: 1.35;
+  text-transform: uppercase;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease-out;
+  z-index: 20;
+}
+
+.dd-testimonials a:hover .dd-testimonial-meta,
+.dd-testimonials a:focus-visible .dd-testimonial-meta {
+  opacity: 1;
+}
+
+/* Structure 가로 스냅 캐러셀 */
+.dd-carousel {
+  display: flex;
+  gap: 20px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-snap-stop: always;
+  overscroll-behavior-x: contain;
+  padding-bottom: 12px;
+}
+
+.dd-carousel > * {
+  scroll-snap-align: center;
+  min-width: 52%;
+  flex-shrink: 0;
+}
+
+/* 서명 드로잉 애니메이션 (purpose_drawPath 오마주) */
+.dd-signature svg path {
+  stroke-dasharray: 1200;
+  stroke-dashoffset: 1200;
+  animation: ddDrawPath 2.2s ease forwards 0.4s;
+}
+
+@keyframes ddDrawPath {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* FAQ 아코디언: 92포인트 스프링 linear() + 답변 블러-페이드인 */
+.dd-faq-icon {
+  transition: transform 0.15s ease-out;
+}
+
+.dd-faq-item[data-open="true"] .dd-faq-icon {
+  transform: rotate(45deg);
+}
+
+.dd-faq-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 440.08ms linear(0 0%, 0.024 2%, 0.123 5%, 0.304 9%, 0.528 14%, 0.706 19%, 0.831 24%, 0.922 30%, 0.969 36%, 0.993 43%, 1.002 52%, 1.002 60%, 1.001 75%, 1 100%);
+}
+
+.dd-faq-item[data-open="true"] .dd-faq-panel {
+  grid-template-rows: 1fr;
+}
+
+.dd-faq-answer {
+  opacity: 0;
+  filter: blur(2px);
+  transition: opacity 0.45s ease, filter 0.45s ease;
+}
+
+.dd-faq-item[data-open="true"] .dd-faq-answer {
+  opacity: 1;
+  filter: blur(0);
+}
+
+/* Register 대형 48px 버튼 */
+.dd-register-btn {
+  font-size: 48px;
+  letter-spacing: -1px;
+  line-height: 1.1;
+}
+
+@media (max-width: 1300px) {
+  .dd-root { --sheet-padding: 96px; }
+}
+@media (max-width: 1200px) {
+  .dd-root {
+    --sheet-padding: 64px;
+    --p-fs: 20px;
+    --p-lh: 32px;
+    --h-fs: 24px;
+    --h-lh: 28px;
+  }
+  .dd-testimonials { font-size: 24px; }
+}
+@media (max-width: 960px) {
+  .dd-root {
+    background: var(--sheet-bg);
+    --sheet-padding: 40px;
+    --media-radius: 12px;
+  }
+  .dd-container { max-width: 100%; }
+  .dd-ruler { display: none !important; }
+  .dd-section-indicator { display: none; }
+  .dd-register-btn { font-size: 32px; }
+}
+@media (max-width: 600px) {
+  .dd-root {
+    --sheet-padding: 24px;
+    --p-fs: 18px;
+    --p-lh: 30px;
+  }
+  .dd-container { padding-top: 56px; }
+  .dd-testimonials { font-size: 18px; }
+  .dd-carousel > * { min-width: 82vw; }
+}
+
+/* 인쇄 / PDF 저장 시 화면 고정 UI(미니맵·눈금자·주황 스캔라인·토글 버튼)를 깔끔하게 숨깁니다. */
+@media print {
+  .rauno-minimap,
+  .dd-ruler,
+  .print-hide,
+  button[title*="Toggle Theme"] {
+    display: none !important;
+  }
+  .dd-root {
+    background: #ffffff !important;
+    padding: 0 !important;
+  }
+  .dd-container {
+    max-width: 100% !important;
+    padding-top: 0 !important;
+  }
+  .dd-sheet {
+    padding: 24px !important;
+  }
+  .resume-print-page {
+    break-after: page;
+    box-shadow: none !important;
+    border: 0 !important;
+  }
+}
