@@ -237,7 +237,7 @@ html:has(main[data-sheet="index"]) body {
 }
 
 @keyframes clipUp {
-  from { transform: translateY(105px); }
+  from { transform: translateY(115%); }
   to { transform: translateY(0); }
 }
 

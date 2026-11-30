@@ -289,24 +289,50 @@ export default function RaunoCloneHome() {
               <div className="rauno-frame" data-variant="main" style={{ left: 0 }}>
                 <div className="rauno-sheet rauno-main">
                   <div className="rauno-circle-yellow" aria-hidden="true" />
-                  <h1 style={{ position: "relative", zIndex: 1 }}>
-                    {[
-                      { text: "Dongyeong Lim", offset: false, delay: "0.2s" },
-                      { text: "builds AI tools", offset: true, delay: "0.3s" },
-                      { text: "and explains", offset: false, delay: "0.4s" },
-                      { text: "the workflow", offset: true, delay: "0.5s" },
-                      { text: "Dankook Ad & PR", offset: false, delay: "0.6s" },
-                      { text: "AX Assistant", offset: true, delay: "0.7s" },
-                    ].map((line) => (
-                      <span
-                        key={line.text}
-                        className="rauno-clip"
-                        data-offset={line.offset ? "true" : "false"}
-                      >
-                        <span style={{ animationDelay: line.delay }}>{line.text}</span>
+                  <div style={{ position: "relative", zIndex: 1 }}>
+                    <h1 style={{ margin: 0 }}>
+                      <span className="rauno-clip">
+                        <span
+                          style={{
+                            fontSize: "148px",
+                            lineHeight: 1.0,
+                            letterSpacing: "-0.045em",
+                            animationDelay: "0.2s",
+                          }}
+                        >
+                          Dongyeong
+                        </span>
                       </span>
-                    ))}
-                  </h1>
+                      <span className="rauno-clip">
+                        <span
+                          style={{
+                            fontSize: "148px",
+                            lineHeight: 1.0,
+                            letterSpacing: "-0.045em",
+                            animationDelay: "0.32s",
+                          }}
+                        >
+                          Lim
+                        </span>
+                      </span>
+                    </h1>
+                    <p
+                      className="rauno-clip"
+                      style={{ marginTop: "32px", marginBottom: 0 }}
+                    >
+                      <span
+                        style={{
+                          fontSize: "24px",
+                          lineHeight: 1.45,
+                          letterSpacing: "-0.015em",
+                          color: "var(--colors-gray11)",
+                          animationDelay: "0.46s",
+                        }}
+                      >
+                        Builds AI tools and explains the workflow · Dankook Ad &amp; PR
+                      </span>
+                    </p>
+                  </div>
                 </div>
               </div>
             </div>
