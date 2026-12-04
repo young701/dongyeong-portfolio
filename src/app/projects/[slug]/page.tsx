@@ -103,13 +103,13 @@ export default async function ProjectDetailPage({
         </header>
 
         {/* 대표 이미지 */}
-        {item.image && (
+        {(item.image || item.coverImage) && (
           <figure
             className="mb-8 overflow-hidden rounded-xl border"
             style={{ borderColor: "var(--colors-gray6)", backgroundColor: "var(--colors-gray2)" }}
           >
-            <img src={item.image} alt={item.imageIsConcept ? `${item.title} 콘셉트 이미지` : item.title} className="block w-full" />
-            {item.imageIsConcept && <figcaption className="t-meta px-4 py-2">Concept</figcaption>}
+            <img src={item.image || item.coverImage} alt={!item.image ? `${item.title} 콘셉트 이미지` : item.title} className="block w-full" />
+            {!item.image && <figcaption className="t-meta px-4 py-2">Concept</figcaption>}
           </figure>
         )}
 

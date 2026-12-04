@@ -183,7 +183,6 @@ export default function AboutPage() {
                   style={{ borderColor: "var(--colors-gray6)" }}
                 >
                   <h3 className="t-h3">{group.title}</h3>
-                  {!group.title.startsWith("3D") && <img className="mt-4 w-full rounded-xl" src={assetPath(`/assets/illustrations/${group.title.startsWith("AI") ? "ai" : group.title.startsWith("Build") ? "data" : "design"}-glass-v1.png`)} alt={`${group.title} 콘셉트 이미지`} loading="lazy" />}
                   <p className="t-body mt-2 max-w-[700px]">{group.desc}</p>
                   <p className="t-meta mt-2.5">{group.items.join(" · ")}</p>
                 </div>

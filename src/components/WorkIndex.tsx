@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { COLAB_PATTERNS, ProjectGroup, PROJECTS, assetPath } from "@/data/dongyeong";
 import { OriginalProjectList as ProjectList } from "@/components/OriginalProjectList";
+import { WorkGallery } from "@/components/WorkGallery";
 import { Minimap } from "@/components/Minimap";
 
 type FilterOption = "all" | ProjectGroup;
@@ -111,7 +112,7 @@ export default function WorkIndex({ initialView = "list", archive = false }: { i
         </header>
 
         {/* 메인 목록 / 갤러리 */}
-        {view === "list" ? <ProjectList projects={mainProjects} /> : <div className="py-12"><Link href="/craft" className="t-h2">Gallery ↗</Link></div>}
+        {view === "list" ? <ProjectList projects={mainProjects} /> : <WorkGallery projects={mainProjects} />}
 
         <section className="my-16"><h2 className="t-h2">Apps</h2><a className="inline-block mt-4 underline" href="https://instant-beryl-d0edcxs.tmp.now">Brewit · Temporary ↗</a><div className="mt-6 grid gap-3 sm:grid-cols-2">{[["Dashboard","dashboard"],["Poster Grid","poster"],["Blender · Three.js","blender"],["하고재비","hagojaebi"],["Board","board"],["Magazine","magazine"],["Slot Machine","slot-machine"]].map(([title,path])=><a key={path} href={assetPath(`/apps/${path}/index.html`)} className="rounded-xl border p-5" style={{borderColor:"var(--colors-gray6)"}}>{title} ↗</a>)}</div></section>
         {/* 하단 Colab 3대 패턴 랩 (전체 보기 시 압축 아카이브로 제시) */}

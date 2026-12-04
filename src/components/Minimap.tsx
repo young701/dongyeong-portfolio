@@ -15,7 +15,7 @@ export function Minimap({trackerRef, activeFrame=0, onSelectFrame}:MinimapProps)
   <Link href="/" className="portfolio-name print-hide">임동영</Link>
   <nav className="portfolio-categories print-hide" aria-label="주요 메뉴">{NAV.map(item=> pathname==="/" && onSelectFrame ? <button key={item.label} onClick={()=>onSelectFrame(item.frame)} aria-current={activeFrame===item.frame?"page":undefined}>{item.label}</button>:<Link key={item.label} href={item.href} aria-current={pathname===item.href?"page":undefined}>{item.label}</Link>)}</nav>
   <div className="portfolio-actions print-hide"><button onClick={toggleTheme} aria-label="테마 전환">{theme==="dark"?"Light":"Dark"}</button><button className="portfolio-menu-button" onClick={()=>setOpen(!open)} aria-label="메뉴" aria-expanded={open}><i/><i/></button></div>
-  {open && <nav className="portfolio-menu print-hide" aria-label="전체 메뉴">{[...NAV,{label:"Gallery",href:"/craft",frame:2}].map(item=><Link key={item.label} href={item.href} onClick={()=>setOpen(false)}>{item.label}</Link>)}</nav>}
+  {open && <nav className="portfolio-menu print-hide" aria-label="전체 메뉴">{[...NAV,{label:"Gallery",href:"/craft",frame:2},{label:"Projects",href:"/projects",frame:4},{label:"Notes",href:"/notes",frame:5}].map(item=><Link key={item.label} href={item.href} onClick={()=>setOpen(false)}>{item.label}</Link>)}</nav>}
   {/* 원본 클론과 동일한 20개 눈금·빈 사각 트래커입니다. */}
   <div className="rauno-minimap print-hide" aria-label="눈금 미니맵">
     {Array.from({length:MINIMAP_TOTAL_LINES}).map((_,i)=><div key={i} className="rauno-minimap-line" style={{opacity:pathname==="/"&&i<3?0.35:1}} />)}

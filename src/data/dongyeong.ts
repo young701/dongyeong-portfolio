@@ -27,6 +27,7 @@ export interface DongyeongProject {
   repoUrl?: string;
   image?: string;
   imageIsConcept?: boolean;
+  coverImage?: string;
   note?: string;
   flowSteps: [string, string, string];
   narrative: {
@@ -113,6 +114,7 @@ export const PROJECTS: DongyeongProject[] = [
   // ===== TIER 1: 심층 케이스 스터디 (4건) =====
   {
     slug: "magazine-ai-dashboard",
+    coverImage: assetPath("/assets/work-covers/magazine-ai-dashboard-v2.png"),
     liveUrl: assetPath("/apps/dashboard/index.html"),
     title: "매거진 AI 분석 대시보드",
     tier: "tier1",
@@ -141,6 +143,7 @@ export const PROJECTS: DongyeongProject[] = [
   },
   {
     slug: "matong-ledger",
+    coverImage: assetPath("/assets/work-covers/matong-ledger-v2.png"),
     title: "마통 탈출 가계부 PWA",
     tier: "tier1",
     group: "live",
@@ -170,6 +173,7 @@ export const PROJECTS: DongyeongProject[] = [
   // ===== TIER 2: 핵심 빌드 (4건) =====
   {
     slug: "instant-frame",
+    coverImage: assetPath("/assets/work-covers/instant-frame-v2.png"),
     title: "인스턴트 프레임 · 크롭 퍼즈 테스트 웹 앱",
     tier: "tier2",
     group: "live",
@@ -208,6 +212,7 @@ for (let i = 0; i < 10000; i++) {
   },
   {
     slug: "3d-book-portfolio",
+    coverImage: assetPath("/assets/work-covers/3d-book-portfolio-v2.png"),
     title: "3D 서평 포트폴리오",
     tier: "tier2",
     group: "build",
@@ -232,6 +237,7 @@ for (let i = 0; i < 10000; i++) {
   },
   {
     slug: "brewit",
+    coverImage: assetPath("/assets/work-covers/brewit-v2.png"),
     liveUrl: "https://instant-beryl-d0edcxs.tmp.now",
     repoUrl: "https://github.com/young701/dongyeong-portfolio/tree/main/examples/brewit",
     title: "Brewit · 커피 기록 & AI 원두 추출 앱",
@@ -257,8 +263,7 @@ for (let i = 0; i < 10000; i++) {
   },
   {
     slug: "poster-grid-analyzer",
-    image: assetPath("/assets/illustrations/design-glass-v1.png"),
-    imageIsConcept: true,
+    coverImage: assetPath("/assets/work-covers/poster-grid-analyzer-v2.png"),
     liveUrl: assetPath("/apps/poster/index.html"),
     title: "포스터 그리드 분석기",
     tier: "tier2",
@@ -285,8 +290,7 @@ for (let i = 0; i < 10000; i++) {
   // ===== TIER 3: Colab 데이터 · 자동화 랩 (6건 — 3대 패턴으로 그룹화) =====
   {
     slug: "multicultural-sns-campaign",
-    image: assetPath("/assets/illustrations/ai-glass-v1.png"),
-    imageIsConcept: true,
+    coverImage: assetPath("/assets/work-covers/multicultural-sns-campaign-v2.png"),
     title: "다문화 SNS 캠페인 기획 파이프라인",
     tier: "lab",
     group: "colab",
@@ -313,8 +317,7 @@ for (let i = 0; i < 10000; i++) {
   },
   {
     slug: "youtube-culture-analysis",
-    image: assetPath("/assets/illustrations/data-glass-v1.png"),
-    imageIsConcept: true,
+    coverImage: assetPath("/assets/work-covers/youtube-culture-analysis-v2.png"),
     title: "YouTube 댓글 · 문화 인식 분석",
     tier: "lab",
     group: "colab",
@@ -340,8 +343,7 @@ for (let i = 0; i < 10000; i++) {
   },
   {
     slug: "kbo-shorts-storyboard",
-    image: assetPath("/assets/illustrations/design-glass-v1.png"),
-    imageIsConcept: true,
+    coverImage: assetPath("/assets/work-covers/kbo-shorts-storyboard-v2.png"),
     title: "KBO 숏츠 지표 · 프레임 분석 & 스토리보드",
     tier: "lab",
     group: "colab",
@@ -367,8 +369,7 @@ for (let i = 0; i < 10000; i++) {
   },
   {
     slug: "stadium-goods-planning",
-    image: assetPath("/assets/illustrations/data-glass-v1.png"),
-    imageIsConcept: true,
+    coverImage: assetPath("/assets/work-covers/stadium-goods-planning-v2.png"),
     title: "구장 이미지 분석 · 굿즈 · 이벤트 기획",
     tier: "lab",
     group: "colab",
@@ -394,8 +395,7 @@ for (let i = 0; i < 10000; i++) {
   },
   {
     slug: "baseball-uniform-rebranding",
-    image: assetPath("/assets/illustrations/design-glass-v1.png"),
-    imageIsConcept: true,
+    coverImage: assetPath("/assets/work-covers/baseball-uniform-rebranding-v2.png"),
     title: "야구 유니폼 리브랜딩 워크플로우",
     tier: "lab",
     group: "colab",
@@ -421,8 +421,7 @@ for (let i = 0; i < 10000; i++) {
   },
   {
     slug: "drive-file-classifier",
-    image: assetPath("/assets/illustrations/ai-glass-v1.png"),
-    imageIsConcept: true,
+    coverImage: assetPath("/assets/work-covers/drive-file-classifier-v2.png"),
     title: "AI 기반 Drive 파일 분류 자동화",
     tier: "lab",
     group: "colab",

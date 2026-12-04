@@ -56,7 +56,7 @@ function LazyVideo({ src, aspect }: { src: string; aspect: number }) {
 
 // rauno.me/craft의 실제 3열 Masonry + 실제 cdn.rauno.me 비디오/이미지 카드를 1:1 재현합니다.
 export default function CraftPage() {
-  const cards: CraftCard[] = PROJECTS.map(p=>({ title:p.title,date:p.year,mediaType:p.image?"image":null,mediaUrl:p.image||null,aspect:1.6,href:p.href && !p.external?p.href:`/projects/${p.slug}`,external:false,theme:"light",position:"bottom" }));
+  const cards: CraftCard[] = PROJECTS.map(p=>({ title:p.title,date:p.year,mediaType:p.coverImage?"image":null,mediaUrl:p.coverImage||null,aspect:1.6,href:p.href && !p.external?p.href:`/projects/${p.slug}`,external:false,theme:"light",position:"bottom" }));
 
   return (
     <div className="min-h-screen px-2 pb-24 pt-32">
