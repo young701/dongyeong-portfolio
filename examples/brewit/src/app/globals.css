@@ -1,0 +1,343 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+/*
+ * Brewit / a white coffee notebook.
+ * Quiet paper surfaces, precise numerals, and copper accents for actions.
+ */
+:root {
+  color-scheme: light;
+
+  --bg: #ffffff;
+  --paper: #ffffff;
+  --surface: #f6f5f2;
+  --surface-raised: #efede8;
+  --surface-pressed: #e8e4dd;
+
+  --ink: #252823;
+  --body: #4e514b;
+  --mute: #686b63;
+  --faint: #74776f;
+  --hair: #dedfd8;
+  --hair2: #eeeee9;
+  --wash: #fafaf7;
+
+  --accent: #a34f1c;
+  --accent-press: #823c13;
+  --accent-soft: #fbefe4;
+  --on-accent: #ffffff;
+
+  /* 기존 화면의 뉴트럴 호환 토큰 */
+  --br00: #fffdfa;
+  --br10: #f8f3ec;
+  --br20: #fbefe4;
+  --br30: #e7cfba;
+  --br40: #c79b75;
+  --br50: #b26d3e;
+  --br60: var(--accent);
+  --br70: var(--accent-press);
+  --br80: #61401e;
+  --br90: #2f2011;
+  --g10: var(--surface);
+  --g20: var(--surface-raised);
+  --g30: var(--hair);
+  --g40: #afb1a9;
+  --g50: var(--faint);
+  --g60: var(--mute);
+  --g70: var(--body);
+  --g80: var(--body);
+  --g90: var(--ink);
+
+  --maxw: 960px;
+  --motion-fast: 180ms;
+  --motion-normal: 350ms;
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
+  --pad: clamp(20px, 5vw, 34px);
+  --navh: 68px;
+  --dockh: 104px;
+  --safeb: env(safe-area-inset-bottom, 0px);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-surface-pressed: var(--surface-pressed);
+  --color-ink: var(--ink);
+  --color-body: var(--body);
+  --color-mute: var(--mute);
+  --color-faint: var(--faint);
+  --color-hair: var(--hair);
+  --color-hair2: var(--hair2);
+  --color-wash: var(--wash);
+  --color-accent: var(--accent);
+  --color-accent-press: var(--accent-press);
+  --color-accent-soft: var(--accent-soft);
+  --color-on-accent: var(--on-accent);
+  --color-g10: var(--g10);
+  --color-g20: var(--g20);
+  --color-g30: var(--g30);
+  --color-g70: var(--g70);
+
+  --font-sans: var(--font-pretendard), ui-sans-serif, system-ui, sans-serif;
+
+  --radius-card: 24px;
+  --radius-btn: 18px;
+  --radius-in: 14px;
+}
+
+@layer base {
+  html {
+    min-width: 320px;
+    background: var(--surface);
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 5.5rem;
+  }
+
+  body {
+    min-width: 320px;
+    margin: 0;
+    background: var(--surface);
+    color: var(--ink);
+    font-weight: 400;
+    font-feature-settings: "ss01", "ss05";
+    -webkit-font-smoothing: antialiased;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  ::selection {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 12px;
+  }
+
+  svg {
+    display: block;
+  }
+
+  button,
+  input,
+  textarea,
+  select {
+    font: inherit;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  /* 16px 미만은 iOS에서 폼 포커스 시 확대된다. */
+  input,
+  textarea,
+  select {
+    font-size: 16px;
+  }
+}
+
+@layer components {
+  .app-surface {
+    background: var(--bg);
+    box-shadow: 0 0 60px rgb(37 40 35 / 3%);
+  }
+
+  .skip-link {
+    position: fixed;
+    z-index: 100;
+    top: 12px;
+    left: 50%;
+    transform: translate(-50%, -160%);
+    border-radius: 999px;
+    background: var(--accent);
+    padding: 10px 16px;
+    color: var(--on-accent);
+    font-size: 13px;
+    font-weight: 750;
+    transition: transform 160ms ease;
+  }
+
+  .skip-link:focus {
+    transform: translate(-50%, 0);
+  }
+
+  .pressable {
+    transition:
+      transform var(--motion-fast) var(--ease-out),
+      color var(--motion-fast) ease,
+      background-color var(--motion-fast) ease,
+      border-color var(--motion-fast) ease,
+      opacity var(--motion-fast) ease;
+  }
+
+  .pressable:active {
+    transform: scale(.975);
+  }
+
+  @media (hover: hover) {
+    .pressable:hover {
+      background-color: var(--surface-raised);
+      color: var(--ink);
+    }
+  }
+
+  .section-rule {
+    height: 1px;
+    background: var(--hair);
+  }
+
+  .tnum {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum";
+  }
+
+  /* 홈의 실물 브루어는 선택 UI와 동등한 작업 오브젝트다. */
+  .brew-stage {
+    isolation: isolate;
+    position: relative;
+    min-height: 218px;
+    overflow: hidden;
+    border: 1px solid var(--hair);
+    border-radius: 20px;
+    background: var(--surface);
+  }
+
+  .brew-stage::after {
+    position: absolute;
+    z-index: -1;
+    right: -34px;
+    bottom: -76px;
+    width: 250px;
+    height: 250px;
+    border: 1px solid rgb(242 173 79 / 16%);
+    border-radius: 50%;
+    content: none;
+  }
+
+  .brew-stage__object {
+    position: absolute;
+    z-index: -1;
+    right: -34px;
+    bottom: -21px;
+    width: 216px;
+    height: 216px;
+    object-fit: contain;
+    filter: drop-shadow(0 12px 14px rgb(37 40 35 / 12%));
+    user-select: none;
+  }
+
+  .method-disc {
+    display: grid;
+    width: 66px;
+    height: 66px;
+    place-items: center;
+    border: 1px solid var(--hair);
+    border-radius: 50%;
+    background: var(--surface);
+    color: var(--body);
+    transition: background-color var(--motion-fast), color var(--motion-fast), border-color var(--motion-fast);
+  }
+
+  .method-disc[data-active="true"] {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .recipe-card {
+    border: 1px solid var(--hair);
+    border-radius: 24px;
+    background: var(--surface);
+    box-shadow: none;
+  }
+
+  .recipe-card[data-featured="true"] {
+    background: var(--surface);
+  }
+
+  .floating-dock {
+    border: 1px solid var(--hair);
+    background: rgb(255 255 255 / 95%);
+    box-shadow: 0 8px 30px rgb(37 40 35 / 10%);
+    -webkit-backdrop-filter: blur(18px) saturate(125%);
+    backdrop-filter: blur(18px) saturate(125%);
+  }
+
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .mast {
+        animation: mast-stick linear both;
+        animation-timeline: scroll();
+        animation-range: 0 28px;
+      }
+
+      @keyframes mast-stick {
+        to {
+          border-bottom-color: var(--hair);
+          background-color: rgb(255 255 255 / 94%);
+          -webkit-backdrop-filter: blur(16px);
+          backdrop-filter: blur(16px);
+        }
+      }
+    }
+  }
+}
+
+@media (min-width: 640px) {
+  .brew-stage {
+    min-height: 278px;
+  }
+
+  .brew-stage__object {
+    right: 20px;
+    bottom: -36px;
+    width: 310px;
+    height: 310px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pressable:active { transform: none; }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Shared light-theme controls; utility font sizes must not shrink mobile inputs. */
+input:not([type="checkbox"]):not([type="radio"]), select, textarea { font-size: 16px; }
+h1, h2, h3 { text-wrap: balance; }
+.field { width: 100%; min-height: 48px; border: 1px solid var(--hair); border-radius: 12px; background: var(--bg); padding: 12px; color: var(--ink); transition: border-color var(--motion-fast), box-shadow var(--motion-fast); }
+.field:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.button-primary, .button-secondary { display: inline-flex; min-height: 48px; align-items: center; justify-content: center; gap: 8px; padding: 12px 20px; border-radius: 14px; font-size: 14px; font-weight: 650; transition: background-color var(--motion-fast), transform var(--motion-fast); }
+.button-primary { background: var(--accent); color: var(--on-accent); }
+.button-secondary { background: var(--surface); border: 1px solid var(--hair); color: var(--ink); }
+.button-primary:disabled, .button-secondary:disabled { opacity: .45; cursor: not-allowed; }
+@media (hover: hover) { .button-primary:not(:disabled):hover { background: var(--accent-press); } .button-secondary:hover { background: var(--surface-raised); } }
+.segmented { display: flex; gap: 4px; padding: 4px; background: var(--surface); border-radius: 14px; }
+.segmented button, .segmented a { min-height: 44px; flex: 1; padding: 10px 12px; border-radius: 10px; text-align: center; font-size: 13px; color: var(--mute); transition: background-color var(--motion-fast), color var(--motion-fast); }
+.segmented [aria-pressed="true"], .segmented [aria-current="page"] { background: var(--bg); color: var(--accent); box-shadow: 0 1px 4px rgb(37 40 35 / 6%); }
+.recipe-row { border-radius: 12px; padding-inline: 10px; margin-inline: -10px; }
+.brew-stage__icon { position: absolute; right: 24px; bottom: 26px; width: 112px; height: 140px; color: var(--accent); stroke-width: 1; }
+.toast { position: fixed; z-index: 110; bottom: calc(var(--dockh) + var(--safeb)); left: 50%; transform: translateX(-50%); width: min(90vw, 440px); display: flex; justify-content: space-between; gap: 12px; align-items: center; border: 1px solid var(--hair); border-radius: 16px; background: var(--bg); box-shadow: 0 8px 30px rgb(37 40 35 / 12%); padding: 12px 16px; font-size: 13px; }
+.toast button { min-height: 44px; color: var(--accent); font-weight: 600; }
+
+/* Leaflet의 자체 스킨을 Brewit 표면에 맞춘다. */
+.leaflet-container { background: var(--surface); font: inherit; }
+.leaflet-popup-content-wrapper, .leaflet-popup-tip { background: var(--surface-raised); color: var(--ink); }
+.leaflet-bar a { background: var(--surface); color: var(--ink); border-color: var(--hair); }
+.leaflet-control-attribution { background: rgb(255 255 255 / 94%) !important; color: var(--mute); }
+.leaflet-control-attribution a { color: var(--accent); }

@@ -1,0 +1,408 @@
+.launcher {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 24px 0 8px;
+  padding: 18px;
+  border: 1px solid var(--hair);
+  border-radius: 22px;
+  background: var(--surface-raised);
+  color: var(--ink);
+}
+
+.launcherEyebrow {
+  margin: 0 0 6px;
+  color: var(--accent);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .12em;
+}
+
+.launcherTitle {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -.025em;
+}
+
+.launcherMeta {
+  margin: 5px 0 0;
+  color: var(--mute);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.launchButton {
+  display: inline-flex;
+  min-height: 48px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent);
+  padding: 0 17px;
+  color: var(--on-accent);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background-color 160ms ease, transform 160ms ease;
+}
+
+.launchButton:hover { background: var(--accent-press); }
+.launchButton:active { transform: scale(.975); }
+
+.session {
+  --session-bg: var(--bg);
+  --session-surface: var(--surface);
+  --session-ink: var(--ink);
+  --session-muted: var(--mute);
+  --session-line: var(--hair);
+  --session-accent: var(--accent);
+  --session-accent-dark: var(--ink);
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  overflow: auto;
+  background: var(--session-bg);
+  color: var(--session-ink);
+  overscroll-behavior: contain;
+  animation: session-enter var(--motion-normal) var(--ease-out);
+}
+
+.sessionInner {
+  display: flex;
+  min-height: 100dvh;
+  max-width: 560px;
+  flex-direction: column;
+  margin: 0 auto;
+  padding: calc(14px + env(safe-area-inset-top, 0px)) 20px calc(20px + env(safe-area-inset-bottom, 0px));
+}
+
+.sessionHeader {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 8px;
+}
+
+.endButton {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 3px;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  color: var(--session-muted);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.recipeIdentity {
+  min-width: 0;
+  text-align: center;
+}
+
+.recipeIdentity span,
+.recipeIdentity strong {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.recipeIdentity span {
+  margin-bottom: 2px;
+  color: var(--session-muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+.recipeIdentity strong {
+  font-size: 12px;
+  font-weight: 750;
+  letter-spacing: -.02em;
+}
+
+.stepCount {
+  justify-self: end;
+  color: var(--session-muted);
+  font-size: 12px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+
+.stepRail {
+  display: flex;
+  gap: 5px;
+  margin-top: 16px;
+}
+
+.stepRail span {
+  height: 3px;
+  min-width: 8px;
+  flex: 1;
+  border-radius: 99px;
+  background: var(--session-line);
+  transition: background-color 180ms ease;
+}
+
+.stepRail .stepRailDone { background: var(--session-accent); }
+
+.sessionMain {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 0 18px;
+}
+
+.instruction {
+  width: 100%;
+  min-height: 78px;
+  text-align: center;
+  animation: instruction-enter var(--motion-fast) var(--ease-out);
+}
+
+.stepTime {
+  display: inline-flex;
+  min-height: 24px;
+  align-items: center;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--session-accent) 15%, transparent);
+  padding: 0 10px;
+  color: var(--session-accent);
+  font-size: 11px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.instruction h3 {
+  max-width: 320px;
+  margin: 9px auto 0;
+  font-size: clamp(18px, 5.7vw, 24px);
+  font-weight: 750;
+  line-height: 1.28;
+  letter-spacing: -.045em;
+}
+
+.gauge {
+  position: relative;
+  width: min(72vw, 288px);
+  aspect-ratio: 1;
+  margin: clamp(14px, 3.5vh, 28px) 0;
+}
+
+.gauge svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transform: rotate(-90deg);
+}
+
+.gaugeTrack,
+.gaugeProgress {
+  fill: none;
+  stroke-width: 3.25;
+}
+
+.gaugeTrack { stroke: var(--session-line); }
+
+.gaugeProgress {
+  stroke: var(--session-accent);
+  stroke-linecap: round;
+  transition: stroke-dashoffset 240ms linear;
+}
+
+.gaugeValue {
+  position: absolute;
+  inset: 13%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  border-radius: 50%;
+  background: var(--session-surface);
+  box-shadow: inset 0 0 0 1px var(--hair2);
+}
+
+.gaugeLabel {
+  margin-bottom: 1px;
+  color: var(--session-muted);
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.gaugeValue strong {
+  font-size: clamp(44px, 15vw, 66px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -.07em;
+  font-variant-numeric: tabular-nums;
+}
+
+.gaugeValue small {
+  margin-left: 4px;
+  color: var(--session-muted);
+  font-size: 18px;
+  font-weight: 650;
+  letter-spacing: 0;
+}
+
+.timer {
+  margin-top: 13px;
+  font-size: 22px;
+  font-weight: 720;
+  line-height: 1;
+  letter-spacing: -.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.timerState {
+  margin-top: 6px;
+  color: var(--session-muted);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.brewSpecs {
+  display: grid;
+  width: min(100%, 350px);
+  grid-template-columns: repeat(3, 1fr);
+  margin: 0;
+  border-top: 1px solid var(--session-line);
+  border-bottom: 1px solid var(--session-line);
+  padding: 11px 0;
+}
+
+.brewSpecs div {
+  text-align: center;
+}
+
+.brewSpecs div + div { border-left: 1px solid var(--session-line); }
+
+.brewSpecs dt {
+  color: var(--session-muted);
+  font-size: 10px;
+}
+
+.brewSpecs dd {
+  margin: 3px 0 0;
+  font-size: 13px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: 64px 80px 64px;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(18px, 8vw, 34px);
+  min-height: 84px;
+}
+
+.secondaryControl,
+.primaryControl,
+.finishControl {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 150ms ease, background-color 150ms ease;
+}
+
+.secondaryControl {
+  width: 64px;
+  height: 64px;
+  background: var(--session-surface);
+  color: var(--session-ink);
+  box-shadow: 0 8px 28px rgb(61 47 38 / 8%);
+}
+
+.primaryControl {
+  width: 80px;
+  height: 80px;
+  background: var(--session-accent-dark);
+  color: var(--bg);
+  box-shadow: 0 6px 20px rgb(37 40 35 / 12%);
+}
+
+.finishControl {
+  width: 64px;
+  height: 64px;
+  background: var(--session-accent);
+  color: var(--on-accent);
+  font-size: 12px;
+}
+
+.secondaryControl:disabled {
+  opacity: .3;
+  cursor: default;
+}
+
+.secondaryControl:not(:disabled):active,
+.primaryControl:active,
+.finishControl:active { transform: scale(.95); }
+
+.controlIcon {
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.launchButton .controlIcon { width: 17px; height: 17px; }
+.endButton .controlIcon { width: 17px; height: 17px; }
+
+@media (max-width: 390px) {
+  .launcher {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .launchButton { width: 100%; }
+
+  .sessionInner { padding-right: 16px; padding-left: 16px; }
+  .sessionMain { padding-top: 18px; }
+}
+
+@media (max-height: 690px) {
+  .sessionMain { padding: 14px 0 10px; }
+  .instruction { min-height: 62px; }
+  .instruction h3 { font-size: 18px; }
+  .gauge { width: min(54vh, 238px); margin: 8px 0; }
+  .controls { min-height: 70px; }
+  .secondaryControl, .finishControl { width: 56px; height: 56px; }
+  .primaryControl { width: 70px; height: 70px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .launchButton,
+  .stepRail span,
+  .gaugeProgress,
+  .secondaryControl,
+  .primaryControl,
+  .finishControl { transition: none; }
+  .session, .instruction { animation: none; }
+  .launchButton:active, .secondaryControl:not(:disabled):active, .primaryControl:active, .finishControl:active { transform: none; }
+}
+
+@keyframes session-enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes instruction-enter { from { opacity: .5; transform: translateY(4px); } to { opacity: 1; transform: none; } }

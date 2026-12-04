@@ -2,20 +2,28 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import svgs from "@/data/svgs.json";
 import { Minimap, MINIMAP_TRACKER_MAX_X } from "@/components/Minimap";
 
 const FRAME_W = 1200;
 const FRAME_H = 720;
 const STEP = 1240; // rauno.me 실제 프레임 간격 (1200 + 40)
-const TOTAL_FRAMES = 6;
-const MAX_SCROLL = (TOTAL_FRAMES - 1) * STEP; // 6200px
+const TOTAL_FRAMES = 7; // Home + 상단 카테고리 4개(About·Work·Resume·Contact) + 마지막 두 카드
+const MAX_SCROLL = (TOTAL_FRAMES - 1) * STEP; // 7440px
 
-// slide 시트별 최대 이동량(px): 1=About, 2=Work, 3=Resume
+// 홈 섹션 카드 4개(About·Work·Resume·Contact):
+// 글자가 카드 양옆으로 절대 잘리지 않는 여백 안에서(+halfSlide → -halfSlide) 스프링 슬라이드 모션이 작동하도록 설계합니다.
+const SECTION_CARDS = [
+  { href: "/about", label: "About", fontSize: 350, frame: 1, halfSlide: 80 },
+  { href: "/work", label: "Work", fontSize: 390, frame: 2, halfSlide: 80 },
+  { href: "/resume", label: "Resume", fontSize: 285, frame: 3, halfSlide: 70 },
+  { href: "/contact", label: "Contact", fontSize: 260, frame: 4, halfSlide: 70 },
+] as const;
+
 const SLIDE_CONFIG: Record<number, number> = {
-  1: 527,
-  2: 460,
-  3: 720,
+  1: 80,
+  2: 80,
+  3: 70,
+  4: 70,
 };
 
 function clamp(v: number, min: number, max: number) {
@@ -43,7 +51,7 @@ function stepSpring(
 }
 
 // React 리렌더 0회 · 리플로우 0회 · 네이티브 120Hz 트랙패드 스크롤 기반의 rauno.me 최적화 구현입니다.
-export default function RaunoCloneHome() {
+export default function DongyeongCloneHome() {
   const [debug, setDebug] = useState(false);
   const [copied, setCopied] = useState(false);
 
@@ -59,9 +67,10 @@ export default function RaunoCloneHome() {
   const axisRef = useRef<"x" | "y" | null>(null);
   const scaleSpring = useRef({ x: 0.9, v: 0 });
   const slideSprings = useRef<Record<number, { x: number; v: number }>>({
-    1: { x: 0, v: 0 },
-    2: { x: 0, v: 0 },
-    3: { x: 0, v: 0 },
+    1: { x: 80, v: 0 },
+    2: { x: 80, v: 0 },
+    3: { x: 70, v: 0 },
+    4: { x: 70, v: 0 },
   });
   const rafRef = useRef<number>(0);
   const lastTimeRef = useRef<number>(0);
@@ -106,12 +115,13 @@ export default function RaunoCloneHome() {
       let allSettled = stepSpring(scaleSpring.current, targetScale, 500, 50, dt);
       applyTransforms(scrollX, scaleSpring.current.x);
 
-      const slideStep = STEP / 3;
-      for (const [idxStr, maxSlide] of Object.entries(SLIDE_CONFIG)) {
+      for (const [idxStr, halfSlide] of Object.entries(SLIDE_CONFIG)) {
         const idx = Number(idxStr);
-        const threshold = slideStep * idx;
-        const targetSlide =
-          scrollX <= 0 ? 0 : scrollX > threshold ? -clamp(scrollX - threshold, 0, maxSlide) : 0;
+        // 카드가 화면에 들어올 때(+halfSlide)부터 지나갈 때(-halfSlide)까지 잘리지 않는 범위 안에서 부드럽게 슬라이드합니다.
+        const start = Math.max(0, (idx - 1) * STEP);
+        const end = idx * STEP + STEP * 0.6;
+        const progress = clamp((scrollX - start) / Math.max(1, end - start), 0, 1);
+        const targetSlide = halfSlide * (1 - 2 * progress);
         const settled = stepSpring(slideSprings.current[idx], targetSlide, 500, 40, dt);
         if (!settled) allSettled = false;
 
@@ -157,7 +167,10 @@ export default function RaunoCloneHome() {
     window.addEventListener("resize", updateScale);
     return () => {
       window.removeEventListener("resize", updateScale);
-      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+      if (rafRef.current) {
+        cancelAnimationFrame(rafRef.current);
+        rafRef.current = 0;
+      }
       document.body.style.removeProperty("overflow-x");
       document.body.style.removeProperty("overflow-y");
     };
@@ -208,15 +221,28 @@ export default function RaunoCloneHome() {
       }
     };
 
+    // 트랙패드 가로 스와이프(deltaX)와 마우스 휠 세로 스크롤(deltaY) 모두 오른쪽 이동으로 자연스럽게 연결합니다.
+    const onWheel = (e: WheelEvent) => {
+      if (axisRef.current === "y" && Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
+        e.preventDefault();
+        window.scrollBy({ top: e.deltaX, behavior: "instant" });
+      } else if (axisRef.current === "x" && Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+        e.preventDefault();
+        window.scrollBy({ left: e.deltaY, behavior: "instant" });
+      }
+    };
+
     window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("wheel", onWheel, { passive: false });
     window.addEventListener("keydown", onKeyDown);
     return () => {
       window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("wheel", onWheel);
       window.removeEventListener("keydown", onKeyDown);
     };
   }, [applyTransforms, startLoop]);
 
-  // 마우스 드래그도 네이티브 스크롤 위치로 연결
+  // 마우스 드래그도 네이티브 스크롤 위치로 연결 (rauno-clone 원본 코드와 동일)
   const onPointerDown = (e: React.PointerEvent) => {
     if (e.pointerType === "touch") return;
     dragging.current = true;
@@ -284,171 +310,124 @@ export default function RaunoCloneHome() {
           }}
         >
           <div ref={framesRef} className="rauno-frames">
-            {/* Frame 0 (left: 0): Main Intro */}
+            {/* Frame 0 (left: 0): Main Intro — rauno-clone 원본 원 모션 그래픽 그대로 적용 */}
             <div className="rauno-main-container">
               <div className="rauno-frame" data-variant="main" style={{ left: 0 }}>
                 <div className="rauno-sheet rauno-main">
                   <div className="rauno-circle-yellow" aria-hidden="true" />
-                  <div style={{ position: "relative", zIndex: 1 }}>
-                    <h1 style={{ margin: 0 }}>
-                      <span className="rauno-clip">
-                        <span
-                          style={{
-                            fontSize: "148px",
-                            lineHeight: 1.0,
-                            letterSpacing: "-0.045em",
-                            animationDelay: "0.2s",
-                          }}
-                        >
-                          Dongyeong
-                        </span>
+                  <h1 style={{ position: "relative", zIndex: 1, margin: 0 }}>
+                    <span className="rauno-clip" style={{ lineHeight: 1.12 }}>
+                      <span
+                        style={{
+                          animationDelay: "0.18s",
+                          fontSize: "128px",
+                          fontWeight: 700,
+                          letterSpacing: "-0.045em",
+                        }}
+                      >
+                        임동영
                       </span>
-                      <span className="rauno-clip">
-                        <span
-                          style={{
-                            fontSize: "148px",
-                            lineHeight: 1.0,
-                            letterSpacing: "-0.045em",
-                            animationDelay: "0.32s",
-                          }}
-                        >
-                          Lim
-                        </span>
+                    </span>
+                    <span className="rauno-clip" style={{ lineHeight: 1.18, marginTop: "14px" }}>
+                      <span
+                        style={{
+                          animationDelay: "0.32s",
+                          fontSize: "88px",
+                          fontWeight: 500,
+                          letterSpacing: "-0.035em",
+                        }}
+                      >
+                        모두의연구소
                       </span>
-                    </h1>
-                    <p
+                    </span>
+                    <span
                       className="rauno-clip"
-                      style={{ marginTop: "32px", marginBottom: 0 }}
+                      data-offset="true"
+                      style={{ lineHeight: 1.18, marginTop: "6px" }}
                     >
                       <span
                         style={{
-                          fontSize: "24px",
-                          lineHeight: 1.45,
-                          letterSpacing: "-0.015em",
-                          color: "var(--colors-gray11)",
                           animationDelay: "0.46s",
+                          fontSize: "88px",
+                          fontWeight: 400,
+                          letterSpacing: "-0.035em",
                         }}
                       >
-                        Builds AI tools and explains the workflow · Dankook Ad &amp; PR
+                        보조강사 지원
                       </span>
-                    </p>
-                  </div>
+                    </span>
+                  </h1>
                 </div>
               </div>
             </div>
 
-            {/* Frame 1 (left: 1240): About (slide max: 527px) */}
-            <Link
-              href="/about"
-              onClick={guardDragClick}
-              className="rauno-frame"
-              data-variant="slide"
-              style={{ left: STEP * 1 }}
-              aria-label="About · 소개 및 학습 지원"
-            >
-              <div
-                ref={(el) => {
-                  labelRefs.current[1] = el;
-                }}
-                className="rauno-label"
+            {/* Frame 1~4: 상단 카테고리(About·Work·Resume·Contact) + rauno-clone 프레임 단위 슬라이드 스프링 모션 */}
+            {SECTION_CARDS.map((card) => (
+              <Link
+                key={card.label}
+                href={card.href}
+                onClick={guardDragClick}
+                className="rauno-frame"
+                data-variant="slide"
+                style={{ left: STEP * card.frame }}
+                aria-label={card.label}
               >
-                About
-              </div>
-              <div className="rauno-sheet">
                 <div
                   ref={(el) => {
-                    slideRefs.current[1] = el;
+                    labelRefs.current[card.frame] = el;
                   }}
-                  className="rauno-contents"
+                  className="rauno-label"
                 >
-                  <h3 aria-hidden="true">About</h3>
-                  <div className="rauno-circle-orange" />
+                  {card.label}
                 </div>
-              </div>
-            </Link>
-
-            {/* Frame 2 (left: 2480): Work (slide max: 460px) */}
-            <Link
-              href="/work"
-              onClick={guardDragClick}
-              className="rauno-frame"
-              data-variant="slide"
-              style={{ left: STEP * 2 }}
-              aria-label="Work · AX 프로젝트 및 제작물"
-            >
-              <div
-                ref={(el) => {
-                  labelRefs.current[2] = el;
-                }}
-                className="rauno-label"
-              >
-                Work
-              </div>
-              <div className="rauno-sheet">
-                <div
-                  ref={(el) => {
-                    slideRefs.current[2] = el;
-                  }}
-                  className="rauno-contents"
-                >
-                  <h3 aria-hidden="true">Work</h3>
+                <div className="rauno-sheet">
+                  <div
+                    ref={(el) => {
+                      slideRefs.current[card.frame] = el;
+                    }}
+                    className="rauno-contents"
+                    style={{
+                      width: "100%",
+                      justifyContent: "center",
+                    }}
+                  >
+                    <h3
+                      aria-hidden="true"
+                      style={{
+                        fontSize: `${card.fontSize}px`,
+                        lineHeight: 0.98,
+                        letterSpacing: "-0.05em",
+                      }}
+                    >
+                      {card.label}
+                    </h3>
+                  </div>
                 </div>
-              </div>
-            </Link>
+              </Link>
+            ))}
 
-            {/* Frame 3 (left: 3720): Resume (About·Work와 동일한 초대형 슬라이드 타이포) */}
-            <Link
-              href="/resume"
-              onClick={guardDragClick}
-              className="rauno-frame"
-              data-variant="slide"
-              style={{ left: STEP * 3 }}
-              aria-label="Resume · 이력서 및 자기소개서"
-            >
-              <div
-                ref={(el) => {
-                  labelRefs.current[3] = el;
-                }}
-                className="rauno-label"
-              >
-                Resume
-              </div>
-              <div className="rauno-sheet">
-                <div
-                  ref={(el) => {
-                    slideRefs.current[3] = el;
-                  }}
-                  className="rauno-contents"
-                >
-                  <h3 aria-hidden="true">Resume</h3>
-                </div>
-              </div>
-            </Link>
-
-            {/* Frame 4 (left: 4960): Contact */}
-            <div className="rauno-frame" data-variant="default" style={{ left: STEP * 4 }}>
-              <div
-                ref={(el) => {
-                  labelRefs.current[4] = el;
-                }}
-                className="rauno-label"
-              >
-                Contact
-              </div>
+            {/* Frame 5 (left: 6200): Quick Contact (마지막 두 카드 중 첫 번째 — 유지) */}
+            <div className="rauno-frame" data-variant="default" style={{ left: STEP * 5 }}>
               <div className="rauno-sheet">
                 <div className="rauno-contact">
                   <Link href="/about" data-position="top-left" onClick={guardDragClick}>
                     About
                   </Link>
-                  <Link href="/work" data-position="top-right" onClick={guardDragClick}>
-                    Work
-                  </Link>
-                  <Link href="/resume" data-position="bottom-left" onClick={guardDragClick}>
+                  <Link href="/resume" data-position="top-right" onClick={guardDragClick}>
                     Resume
                   </Link>
-                  <Link href="/contact" data-position="bottom-right" onClick={guardDragClick}>
-                    Contact
+                  <Link href="/work" data-position="bottom-left" onClick={guardDragClick}>
+                    Work
                   </Link>
+                  <a
+                    href="https://github.com/young701"
+                    data-position="bottom-right"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={guardDragClick}
+                  >
+                    GitHub
+                  </a>
                   <button type="button" onClick={handleCopyEmail} aria-label="Copy email">
                     <div className="rauno-email-stack" aria-hidden="true">
                       <span
@@ -473,12 +452,18 @@ export default function RaunoCloneHome() {
               </div>
             </div>
 
-            {/* Frame 5 (left: 6200): Thank you */}
-            <div className="rauno-frame" data-variant="default" style={{ left: STEP * 5 }}>
+            {/* Frame 6 (left: 7440): Yellow Manifesto (마지막 두 카드 중 두 번째 — 유지) */}
+            <div className="rauno-frame" data-variant="default" style={{ left: STEP * 6 }}>
               <div className="rauno-sheet-yellow">
-                <div className="rauno-yellow-content justify-center">
-                  <p style={{ fontSize: "148px", fontWeight: 400, letterSpacing: "-0.04em" }}>
-                    Thank you.
+                <div className="rauno-yellow-content">
+                  <p>
+                    Make it fast. <br />
+                    Make it beautiful. <br />
+                    Make it consistent. <br />
+                    Make it carefully. <br />
+                    Make it timeless. <br />
+                    Make it soulful. <br />
+                    Make it.
                   </p>
                 </div>
               </div>

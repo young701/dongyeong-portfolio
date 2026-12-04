@@ -1,0 +1,9 @@
+{
+  "name": "Brewit — 핸드드립 레시피 아카이브",
+  "short_name": "Brewit",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
