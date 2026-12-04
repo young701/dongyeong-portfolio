@@ -1,0 +1,632 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Brewit — 핸드드립 레시피 & 원두 기록</title>
+  <style>
+    /* Brewit 정적 웹앱: 공개앱/brewit의 49개 실레시피와 원두 기록(Human-in-the-loop 확인) 흐름을 정적 호스팅용으로 구성 */
+    :root {
+      --bg: #faf7f2;
+      --surface: #ffffff;
+      --surface-2: #f3ede4;
+      --border: #e6dfd5;
+      --ink: #221c17;
+      --ink-muted: #6e6359;
+      --accent: #b85d38;
+      --accent-soft: #f6e7df;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", sans-serif;
+      --font-serif: Georgia, "Times New Roman", serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    button, input, select, textarea { font-family: inherit; }
+
+    /* Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(250, 247, 242, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px 24px 14px 132px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      font-family: var(--font-serif);
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+    .brand span { color: var(--accent); }
+    .top-actions { display: flex; gap: 8px; align-items: center; }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 8px 15px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background .15s, border-color .15s, transform .15s;
+    }
+    .btn:hover { border-color: var(--ink-muted); }
+    .btn-primary {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+    .btn-primary:hover { background: var(--accent); border-color: var(--accent); }
+
+    /* Hero */
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 24px 80px; }
+    .hero {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 28px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+      margin-bottom: 28px;
+    }
+    .hero-copy {
+      padding: 36px 34px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .hero h1 {
+      margin: 10px 0 12px;
+      font-size: clamp(28px, 3.6vw, 40px);
+      line-height: 1.2;
+      letter-spacing: -0.03em;
+    }
+    .hero p {
+      margin: 0;
+      font-size: 15px;
+      line-height: 1.7;
+      color: var(--ink-muted);
+    }
+    .hero-stats {
+      margin-top: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .stat-pill {
+      padding: 7px 13px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      font-size: 12.5px;
+      color: var(--ink);
+      font-weight: 500;
+    }
+    .hero-img {
+      position: relative;
+      min-height: 260px;
+      background: #2b2119;
+    }
+    .hero-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* Controls */
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-muted);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+    .search {
+      width: min(320px, 100%);
+      padding: 9px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 13.5px;
+      color: var(--ink);
+    }
+
+    /* Recipe Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 14px 30px rgba(34, 28, 23, 0.08);
+      border-color: var(--accent);
+    }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .method-badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .ratio {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+    .card h3 {
+      margin: 0 0 6px;
+      font-size: 16.5px;
+      line-height: 1.35;
+      letter-spacing: -0.02em;
+    }
+    .author {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      margin-bottom: 12px;
+    }
+    .specs {
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px solid var(--surface-2);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink);
+    }
+
+    /* My Bean Notes Section */
+    .notes-box {
+      margin-top: 40px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+    }
+    .notes-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .note-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .note-item {
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(20, 16, 12, 0.55);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: min(620px, 100%);
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .close-btn {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    .timer-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      border-radius: 14px;
+      background: var(--surface-2);
+      margin: 16px 0;
+    }
+    .timer-clock {
+      font-family: var(--font-mono);
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+    .step-list { display: flex; flex-direction: column; gap: 8px; margin: 16px 0; }
+    .step-row {
+      display: grid;
+      grid-template-columns: 92px 68px 1fr;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-size: 13.5px;
+    }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12.5px; font-weight: 600; margin-bottom: 5px; color: var(--ink-muted); }
+    .field input, .field textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 14px;
+    }
+
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: 1fr; }
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .note-list { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .topbar-inner { padding-left: 20px; padding-top: 56px; }
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">brew<span>it</span></div>
+      <div class="top-actions">
+        <button type="button" class="btn btn-primary" id="open-bean-modal">+ 원두 기록 (확인 후 저장)</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow">TODAY'S BREW · HAND DRIP ARCHIVE</div>
+        <h1>오늘의 브루,<br>챔피언 레시피와 나의 원두 기록</h1>
+        <p>World Brewers Cup 우승자 및 유명 바리스타의 핸드드립 레시피 49종을 드리퍼별로 비교하고, 실시간 추출 타이머와 나만의 원두 테이스팅 노트를 기기에 바로 기록합니다.</p>
+        <div class="hero-stats">
+          <span class="stat-pill" id="stat-total">레시피 49종</span>
+          <span class="stat-pill">V60 · 오리가미 · 칼리타 · 케맥스</span>
+          <span class="stat-pill">로컬 원두 기록 저장 지원</span>
+        </div>
+      </div>
+      <div class="hero-img">
+        <img src="./brewit-pourover.png" alt="핸드드립 푸어오버 커피 추출" />
+      </div>
+    </section>
+
+    <section class="controls">
+      <div class="chips" id="method-chips"></div>
+      <input type="search" class="search" id="search-input" placeholder="레시피·바리스타·분쇄도 검색..." />
+    </section>
+
+    <section class="grid" id="recipe-grid"></section>
+
+    <section class="notes-box">
+      <div class="notes-head">
+        <div>
+          <div class="eyebrow">HUMAN-IN-THE-LOOP · BEAN LOG</div>
+          <h2 style="margin:6px 0 0;font-size:20px;">내 원두 기록장 (사용자 확인·수정 후 저장)</h2>
+        </div>
+        <button type="button" class="btn" id="open-bean-modal-2">+ 새 원두 추가</button>
+      </div>
+      <p style="margin:0 0 14px;font-size:13.5px;color:var(--ink-muted);">
+        AI 비전 추출 초안을 그대로 DB에 넣지 않고, 원산지·로스팅·테이스팅 노트를 사용자가 한 번 검수·수정한 뒤 저장하는 흐름을 브라우저 로컬 저장소로 체험할 수 있습니다.
+      </p>
+      <div class="note-list" id="bean-notes-list"></div>
+    </section>
+  </main>
+
+  <!-- Recipe Detail & Timer Modal -->
+  <div class="modal-backdrop" id="recipe-modal">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <div>
+          <div class="eyebrow" id="m-method">V60</div>
+          <h2 id="m-title" style="margin:6px 0 4px;font-size:22px;"></h2>
+          <div id="m-author" style="font-size:13px;color:var(--ink-muted);"></div>
+        </div>
+        <button type="button" class="close-btn" id="close-recipe-modal" aria-label="닫기">×</button>
+      </div>
+      <div id="m-specs" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;"></div>
+      <p id="m-desc" style="font-size:14px;line-height:1.65;color:var(--ink-muted);margin:0 0 12px;"></p>
+
+      <div class="timer-bar">
+        <div>
+          <div class="eyebrow">BREW TIMER</div>
+          <div class="timer-clock" id="timer-display">00:00</div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn btn-primary" id="timer-toggle">시작</button>
+          <button type="button" class="btn" id="timer-reset">초기화</button>
+        </div>
+      </div>
+
+      <div class="eyebrow" style="margin-top:14px;">POUR STEPS</div>
+      <div class="step-list" id="m-steps"></div>
+      <div style="margin-top:16px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+        <a id="m-source" href="#" target="_blank" rel="noopener noreferrer" class="btn">원본 영상 보기 ↗</a>
+        <button type="button" class="btn" id="close-recipe-modal-2">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bean Record (Human-in-the-loop) Modal -->
+  <div class="modal-backdrop" id="bean-modal">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <div>
+          <div class="eyebrow">AI EXTRACTION REVIEW · HUMAN-IN-THE-LOOP</div>
+          <h2 style="margin:6px 0 4px;font-size:21px;">원두 정보 검수 및 저장</h2>
+        </div>
+        <button type="button" class="close-btn" id="close-bean-modal" aria-label="닫기">×</button>
+      </div>
+      <p style="margin:0 0 14px;font-size:13px;color:var(--ink-muted);">
+        아래 ‘AI 샘플 추출 불러오기’를 누르면 원두 패키지 사진에서 추출된 초안이 채워지며, 오타나 노트를 직접 검수·수정한 뒤 저장할 수 있습니다.
+      </p>
+      <div style="margin-bottom:14px;">
+        <button type="button" class="btn" id="fill-ai-sample">✨ AI 패키지 추출 초안 불러오기</button>
+      </div>
+      <form id="bean-form">
+        <div class="field"><label>원두 이름 / 로스터리</label><input id="f-name" required placeholder="예: 에티오피아 예가체프 워시드 · 프릳츠" /></div>
+        <div class="field"><label>가공 방식 · 배전도</label><input id="f-roast" placeholder="예: Washed · 라이트 미디엄" /></div>
+        <div class="field"><label>테이스팅 노트 (검수 후 수정)</label><input id="f-notes" placeholder="예: 자스민, 백도, 베르가못, 깔끔한 산미" /></div>
+        <div class="field"><label>추출 메모</label><textarea id="f-memo" rows="2" placeholder="예: 93℃, V60 1:15, 단맛이 살아남"></textarea></div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
+          <button type="button" class="btn" id="cancel-bean-modal">취소</button>
+          <button type="submit" class="btn btn-primary">검수 완료 · 저장</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="./recipes.js"></script>
+  <script>
+    const RECIPES = window.BREWIT_RECIPES || [];
+    const METHODS = ["전체", ...Array.from(new Set(RECIPES.map(r => r.method).filter(Boolean)))];
+    let activeMethod = "전체";
+    let query = "";
+
+    const chipsEl = document.getElementById("method-chips");
+    const gridEl = document.getElementById("recipe-grid");
+    const searchEl = document.getElementById("search-input");
+    document.getElementById("stat-total").textContent = "레시피 " + RECIPES.length + "종";
+
+    function renderChips() {
+      chipsEl.innerHTML = METHODS.map(m =>
+        `<button type="button" class="chip ${m === activeMethod ? "active" : ""}" data-m="${m}">${m}</button>`
+      ).join("");
+      chipsEl.querySelectorAll("button").forEach(btn => {
+        btn.onclick = () => { activeMethod = btn.dataset.m; renderChips(); renderGrid(); };
+      });
+    }
+
+    function renderGrid() {
+      const q = query.trim().toLowerCase();
+      const filtered = RECIPES.filter(r => {
+        const matchM = activeMethod === "전체" || r.method === activeMethod;
+        const text = `${r.title} ${r.author || ""} ${r.roaster || ""} ${r.grind || ""} ${r.desc || ""}`.toLowerCase();
+        return matchM && (!q || text.includes(q));
+      });
+      gridEl.innerHTML = filtered.map(r => {
+        const ratio = r.dose && r.water ? `1:${(r.water / r.dose).toFixed(1)}` : "";
+        return `
+          <article class="card" data-id="${r.id}">
+            <div class="card-top">
+              <span class="method-badge">${r.method || "V60"}</span>
+              <span class="ratio">${ratio}</span>
+            </div>
+            <h3>${r.title}</h3>
+            <div class="author">${r.author || ""}${r.roaster ? " · " + r.roaster : ""}</div>
+            <div class="specs">
+              <span>원두 ${r.dose || "-"}g</span>
+              <span>물 ${r.water || "-"}g</span>
+              <span>${r.temp || "-"}℃</span>
+            </div>
+          </article>
+        `;
+      }).join("");
+      gridEl.querySelectorAll(".card").forEach(card => {
+        card.onclick = () => openRecipe(card.dataset.id);
+      });
+    }
+
+    // Recipe modal + timer
+    const recipeModal = document.getElementById("recipe-modal");
+    let timerSec = 0, timerId = null;
+    const timerDisplay = document.getElementById("timer-display");
+    const timerToggle = document.getElementById("timer-toggle");
+
+    function fmtTime(s) {
+      return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+    }
+    function stopTimer() {
+      if (timerId) { clearInterval(timerId); timerId = null; }
+      timerToggle.textContent = "시작";
+    }
+    timerToggle.onclick = () => {
+      if (timerId) { stopTimer(); return; }
+      timerToggle.textContent = "일시정지";
+      timerId = setInterval(() => { timerSec++; timerDisplay.textContent = fmtTime(timerSec); }, 1000);
+    };
+    document.getElementById("timer-reset").onclick = () => {
+      stopTimer(); timerSec = 0; timerDisplay.textContent = "00:00";
+    };
+
+    function openRecipe(id) {
+      const r = RECIPES.find(x => x.id === id);
+      if (!r) return;
+      stopTimer(); timerSec = 0; timerDisplay.textContent = "00:00";
+      document.getElementById("m-method").textContent = r.method || "V60";
+      document.getElementById("m-title").textContent = r.title;
+      document.getElementById("m-author").textContent = `${r.author || ""}${r.roaster ? " · " + r.roaster : ""}`;
+      document.getElementById("m-specs").innerHTML = [
+        `원두 ${r.dose || "-"}g`,
+        `물 ${r.water || "-"}g`,
+        `온도 ${r.temp || "-"}℃`,
+        r.grind ? `분쇄 ${r.grind}` : ""
+      ].filter(Boolean).map(t => `<span class="stat-pill">${t}</span>`).join("");
+      document.getElementById("m-desc").textContent = r.desc || "";
+      document.getElementById("m-steps").innerHTML = (r.steps || []).map(st =>
+        `<div class="step-row"><strong>${st.time || "—"}</strong><span>${st.water || "—"}</span><span>${st.desc || ""}</span></div>`
+      ).join("");
+      const srcEl = document.getElementById("m-source");
+      if (r.sourceUrl) { srcEl.href = r.sourceUrl; srcEl.style.display = "inline-block"; }
+      else { srcEl.style.display = "none"; }
+      recipeModal.classList.add("open");
+    }
+    const closeRecipe = () => { stopTimer(); recipeModal.classList.remove("open"); };
+    document.getElementById("close-recipe-modal").onclick = closeRecipe;
+    document.getElementById("close-recipe-modal-2").onclick = closeRecipe;
+    recipeModal.onclick = e => { if (e.target === recipeModal) closeRecipe(); };
+
+    // Bean Notes (localStorage)
+    const STORAGE_KEY = "brewit_bean_notes_v1";
+    const DEFAULT_NOTES = [
+      { name: "에티오피아 구지 함벨라 · 워시드", roast: "라이트 미디엄", notes: "자스민, 화이트 피치, 홍차 여운", memo: "V60 93℃ · 1:15.5, 2분 25초 추출 시 산미가 깔끔함" },
+      { name: "콜롬비아 핑크버번 · 내추럴", roast: "라이트", notes: "라즈베리, 자몽, 브라운 슈가", memo: "오리가미 91℃ · 단맛 위주 4:6 메소드 적용" }
+    ];
+    function loadNotes() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+        return Array.isArray(saved) && saved.length ? saved : DEFAULT_NOTES;
+      } catch { return DEFAULT_NOTES; }
+    }
+    function renderNotes() {
+      const notes = loadNotes();
+      document.getElementById("bean-notes-list").innerHTML = notes.map(n => `
+        <div class="note-item">
+          <div style="font-weight:600;font-size:15px;">${n.name}</div>
+          <div style="font-size:12px;color:var(--accent);margin-top:3px;">${n.roast || ""}</div>
+          <div style="font-size:13px;margin-top:6px;">${n.notes || ""}</div>
+          ${n.memo ? `<div style="font-size:12.5px;color:var(--ink-muted);margin-top:6px;">${n.memo}</div>` : ""}
+        </div>
+      `).join("");
+    }
+
+    const beanModal = document.getElementById("bean-modal");
+    const openBean = () => beanModal.classList.add("open");
+    const closeBean = () => beanModal.classList.remove("open");
+    document.getElementById("open-bean-modal").onclick = openBean;
+    document.getElementById("open-bean-modal-2").onclick = openBean;
+    document.getElementById("close-bean-modal").onclick = closeBean;
+    document.getElementById("cancel-bean-modal").onclick = closeBean;
+    beanModal.onclick = e => { if (e.target === beanModal) closeBean(); };
+
+    document.getElementById("fill-ai-sample").onclick = () => {
+      document.getElementById("f-name").value = "케냐 니에리 AA · 워시드 (AI 추출 초안)";
+      document.getElementById("f-roast").value = "Washed · 라이트 미디엄";
+      document.getElementById("f-notes").value = "블랙커런트, 레드자몽, 사탕수수 단맛";
+      document.getElementById("f-memo").value = "V60 Five-Pour 93℃ 추천";
+    };
+    document.getElementById("bean-form").onsubmit = e => {
+      e.preventDefault();
+      const notes = loadNotes();
+      notes.unshift({
+        name: document.getElementById("f-name").value.trim(),
+        roast: document.getElementById("f-roast").value.trim(),
+        notes: document.getElementById("f-notes").value.trim(),
+        memo: document.getElementById("f-memo").value.trim(),
+      });
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(notes)); } catch {}
+      e.target.reset();
+      closeBean();
+      renderNotes();
+    };
+
+    searchEl.oninput = e => { query = e.target.value; renderGrid(); };
+    renderChips();
+    renderGrid();
+    renderNotes();
+  </script>
+
+  <!-- portfolio-back-button -->
+  <style>
+  #portfolio-back-btn{position:fixed;top:14px;left:20px;z-index:2147483647;display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:9999px;border:1px solid rgba(128,128,128,0.35);background:rgba(20,20,24,0.82);backdrop-filter:blur(10px);color:#f5f5f7;font:500 13px/1 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;cursor:pointer;text-decoration:none;box-shadow:0 6px 20px rgba(0,0,0,0.22);transition:transform .2s ease,opacity .2s ease;}
+  #portfolio-back-btn:hover{transform:translateX(-2px);opacity:0.92;}
+  </style>
+  <button id="portfolio-back-btn" type="button" onclick="if(window.history.length>1){window.history.back();}else{window.location.href='/work';}">← 뒤로가기</button>
+  <!-- /portfolio-back-button -->
+</body>
+</html>

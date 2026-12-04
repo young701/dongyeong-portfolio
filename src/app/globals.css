@@ -750,6 +750,7 @@ html:has(main[data-sheet="index"]) body {
   .dd-sheet {
     padding: 0 !important;
   }
+  .t-eyebrow,
   h2,
   h3 {
     break-after: avoid;

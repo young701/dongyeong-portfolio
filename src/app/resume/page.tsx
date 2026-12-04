@@ -273,10 +273,22 @@ export default function ResumePage() {
                   <Phone className="h-3.5 w-3.5" style={{ color: "var(--colors-gray9)" }} />
                   <span>{PROFILE.phone}</span>
                 </a>
-                <span className="inline-flex items-center gap-2">
-                  <MapPin className="h-3.5 w-3.5" style={{ color: "var(--colors-gray9)" }} />
-                  <span>{PROFILE.address}</span>
-                </span>
+                <a
+                  href="https://young701.github.io/dongyeong-portfolio/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 transition-opacity hover:opacity-75"
+                  style={{ color: "var(--colors-gray12)" }}
+                >
+                  <ArrowUpRight className="h-3.5 w-3.5" style={{ color: "var(--colors-gray9)" }} />
+                  <span>https://young701.github.io/dongyeong-portfolio/</span>
+                </a>
+                {PROFILE.address ? (
+                  <span className="inline-flex items-center gap-2">
+                    <MapPin className="h-3.5 w-3.5" style={{ color: "var(--colors-gray9)" }} />
+                    <span>{PROFILE.address}</span>
+                  </span>
+                ) : null}
               </div>
             </div>
 

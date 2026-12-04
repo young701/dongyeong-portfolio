@@ -1,14 +1,363 @@
-<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Book — Blender & Three.js</title><style>body{margin:0;background:#f3f3f3;font-family:"Apple SD Gothic Neo",sans-serif}canvas{display:block;touch-action:none}header{position:fixed;top:24px;left:24px;right:24px;z-index:2;display:flex;flex-wrap:wrap;gap:12px;align-items:center}a,button{color:inherit}button{font:inherit;border:1px solid #ccc;border-radius:30px;padding:10px 18px;background:#fff;cursor:pointer}button[aria-pressed=true]{background:#f7585c;color:#fff;border-color:#f7585c}#state{position:fixed;bottom:24px;left:24px;font-size:13px}</style><header><a href="../../about/">← About</a><button data-model="wonologue">원의독백</button><button data-model="open-book">Open Book</button></header><div id="state" role="status">Loading…</div><script type="importmap">{"imports":{"three":"./three.module.js"}}</script><script type="module">
-import * as T from 'three';import {GLTFLoader} from './GLTFLoader.js';
-// Blender에서 내보낸 실제 모델만 표시하고 받침판은 포함하지 않는다.
-const scene=new T.Scene();scene.background=new T.Color('#f3f3f3');const camera=new T.PerspectiveCamera(38,innerWidth/innerHeight,.01,100);camera.position.set(0,1.65,2.4);camera.lookAt(0,0,0);const renderer=new T.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2));document.body.appendChild(renderer.domElement);scene.add(new T.HemisphereLight(0xffffff,0x777777,3));const light=new T.DirectionalLight(0xffffff,3);light.position.set(3,5,4);scene.add(light);let model,request=0;const state=document.querySelector('#state');
-function load(key){const id=++request;state.textContent='Loading…';document.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.model===key)));new GLTFLoader().load(`./${key}.glb`,g=>{if(id!==request)return;if(model)scene.remove(model);const content=g.scene;content.updateMatrixWorld(true);const box=new T.Box3().setFromObject(content),center=box.getCenter(new T.Vector3()),size=box.getSize(new T.Vector3());content.position.sub(center);const root=new T.Group();root.add(content);root.scale.setScalar(1.65/Math.max(size.x,size.y,size.z));model=root;scene.add(model);root.updateMatrixWorld(true);const sphere=new T.Box3().setFromObject(root).getBoundingSphere(new T.Sphere());const half=Math.atan(Math.tan(T.MathUtils.degToRad(camera.fov/2))*Math.min(1,camera.aspect));const distance=sphere.radius/Math.sin(half)*1.22;camera.position.copy(new T.Vector3(-.8,1.25,-1.5).normalize().multiplyScalar(distance));camera.lookAt(0,0,0);state.textContent=key==='wonologue'?'원의독백 · 드래그하여 앞면·책등·뒷면 회전':'Open Book · 펼친 페이지 · 드래그하여 회전';history.replaceState(null,'',`?model=${key}`)},undefined,()=>state.textContent='모델을 불러오지 못했습니다.');}
-document.querySelectorAll('button').forEach(b=>b.onclick=()=>load(b.dataset.model));load(new URLSearchParams(location.search).get('model')==='open-book'?'open-book':'wonologue');let drag=false,x=0,y=0;renderer.domElement.onpointerdown=e=>{drag=true;x=e.clientX;y=e.clientY;renderer.domElement.setPointerCapture(e.pointerId)};renderer.domElement.onpointermove=e=>{if(drag&&model){model.rotation.y+=(e.clientX-x)*.008;model.rotation.x+=(e.clientY-y)*.008;x=e.clientX;y=e.clientY}};renderer.domElement.onpointerup=()=>drag=false;renderer.domElement.onpointercancel=()=>drag=false;onresize=()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)};renderer.setAnimationLoop(()=>renderer.render(scene,camera));</script></html>
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Blender 3D Book Viewer & 책 던지기 물리 — 임동영</title>
+  <style>
+    /* Blender에서 직접 모델링한 GLB 단행본을 회전 탐색하거나 물리 던지기(중력·바닥 충돌·회전 감쇠)로 체험하는 웹 뷰어 */
+    body {
+      margin: 0;
+      background: #f3f3f2;
+      color: #141414;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+      overflow: hidden;
+    }
+    canvas { display: block; touch-action: none; cursor: grab; }
+    canvas:active { cursor: grabbing; }
+    header {
+      position: fixed;
+      top: 14px;
+      left: 136px;
+      right: 20px;
+      z-index: 10;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      pointer-events: none;
+    }
+    header button {
+      pointer-events: auto;
+      font: 500 13px/1 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+      border: 1px solid #d4d4d0;
+      border-radius: 999px;
+      padding: 8px 15px;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(8px);
+      color: #141414;
+      cursor: pointer;
+      transition: background .15s, color .15s, border-color .15s, transform .15s;
+    }
+    header button:hover { border-color: #888; transform: translateY(-1px); }
+    header button[aria-pressed="true"] {
+      background: #f7585c;
+      color: #fff;
+      border-color: #f7585c;
+    }
+    .sep {
+      width: 1px;
+      height: 18px;
+      background: #d0d0ca;
+      margin: 0 2px;
+      pointer-events: none;
+    }
+    #state {
+      position: fixed;
+      bottom: 20px;
+      left: 22px;
+      right: 22px;
+      z-index: 10;
+      font-size: 13px;
+      color: #444;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(8px);
+      border: 1px solid #e0e0dc;
+      border-radius: 999px;
+      padding: 8px 16px;
+      width: fit-content;
+      max-width: calc(100vw - 44px);
+    }
+    @media (max-width: 640px) {
+      header { top: 56px; left: 16px; right: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <button type="button" data-model="wonologue">원의독백</button>
+    <button type="button" data-model="open-book">Open Book</button>
+    <span class="sep" aria-hidden="true"></span>
+    <button type="button" id="mode-rotate" aria-pressed="true">360° 회전</button>
+    <button type="button" id="mode-throw" aria-pressed="false">책 던지기 모드</button>
+    <button type="button" id="btn-throw-now">책 던지기!</button>
+    <button type="button" id="btn-reset">원위치</button>
+  </header>
 
-<!-- portfolio-back-button -->
-<style>
-#portfolio-back-btn{position:fixed;top:16px;left:20px;z-index:2147483647;display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:9999px;border:1px solid rgba(128,128,128,0.35);background:rgba(20,20,24,0.82);backdrop-filter:blur(10px);color:#f5f5f7;font:500 13px/1 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;cursor:pointer;text-decoration:none;box-shadow:0 6px 20px rgba(0,0,0,0.22);transition:transform .2s ease,opacity .2s ease;}
-#portfolio-back-btn:hover{transform:translateX(-2px);opacity:0.92;}
-</style>
-<button id="portfolio-back-btn" type="button" onclick="if(window.history.length>1){window.history.back();}else{window.location.href='/work';}">← 뒤로가기</button>
-<!-- /portfolio-back-button -->
+  <div id="state" role="status">모델을 불러오는 중…</div>
+
+  <script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+  <script type="module">
+    import * as T from 'three';
+    import { GLTFLoader } from './GLTFLoader.js';
+
+    const scene = new T.Scene();
+    scene.background = new T.Color('#f3f3f2');
+
+    const camera = new T.PerspectiveCamera(38, innerWidth / innerHeight, 0.01, 100);
+    camera.position.set(0, 1.4, 3.6);
+
+    const renderer = new T.WebGLRenderer({ antialias: true });
+    renderer.setSize(innerWidth, innerHeight);
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = T.PCFSoftShadowMap;
+    document.body.appendChild(renderer.domElement);
+
+    scene.add(new T.HemisphereLight(0xffffff, 0x888888, 2.6));
+    const dirLight = new T.DirectionalLight(0xffffff, 2.8);
+    dirLight.position.set(3, 6, 4);
+    dirLight.castShadow = true;
+    dirLight.shadow.mapSize.set(1024, 1024);
+    scene.add(dirLight);
+
+    // 바닥 그림자 평면 (책 던지기 물리 충돌 기준면 y = FLOOR_Y)
+    const FLOOR_Y = -0.82;
+    const floor = new T.Mesh(
+      new T.PlaneGeometry(18, 18),
+      new T.ShadowMaterial({ opacity: 0.14 })
+    );
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.y = FLOOR_Y;
+    floor.receiveShadow = true;
+    scene.add(floor);
+
+    const stateEl = document.querySelector('#state');
+    const params = new URLSearchParams(location.search);
+    let currentKey = params.get('model') === 'open-book' ? 'open-book' : 'wonologue';
+    let mode = params.get('mode') === 'throw' ? 'throw' : 'rotate';
+
+    let model = null;
+    let requestId = 0;
+    let modelHalfHeight = 0.35;
+
+    // 물리 상태 (책 던지기 모드용)
+    const vel = new T.Vector3(0, 0, 0);
+    const angVel = new T.Vector3(0, 0, 0);
+    let physicsActive = false;
+
+    function updateStatus() {
+      const label = currentKey === 'wonologue' ? '원의독백' : 'Open Book';
+      if (mode === 'throw') {
+        stateEl.textContent = `${label} · 책 던지기 모드 — 화면을 튕기듯 드래그하거나 ‘책 던지기!’를 눌러보세요`;
+      } else {
+        stateEl.textContent = `${label} · 360° 회전 모드 — 드래그하여 앞표지·책등·뒷표지를 확인하세요`;
+      }
+    }
+
+    function syncModeButtons() {
+      document.getElementById('mode-rotate').setAttribute('aria-pressed', String(mode === 'rotate'));
+      document.getElementById('mode-throw').setAttribute('aria-pressed', String(mode === 'throw'));
+      updateStatus();
+    }
+
+    function resetBook() {
+      if (!model) return;
+      physicsActive = false;
+      vel.set(0, 0, 0);
+      angVel.set(0, 0, 0);
+      model.position.set(0, 0, 0);
+      model.rotation.set(0, 0, 0);
+    }
+
+    function launchBook(vx, vy, vz) {
+      if (!model) return;
+      mode = 'throw';
+      syncModeButtons();
+      physicsActive = true;
+      vel.set(vx, vy, vz);
+      angVel.set(
+        (Math.random() - 0.5) * 9,
+        (Math.random() - 0.5) * 11,
+        (Math.random() - 0.5) * 8
+      );
+    }
+
+    function load(key) {
+      currentKey = key;
+      const id = ++requestId;
+      stateEl.textContent = '3D 모델 불러오는 중…';
+      document.querySelectorAll('button[data-model]').forEach(b =>
+        b.setAttribute('aria-pressed', String(b.dataset.model === key))
+      );
+
+      new GLTFLoader().load(`./${key}.glb`, g => {
+        if (id !== requestId) return;
+        if (model) scene.remove(model);
+
+        const content = g.scene;
+        content.traverse(obj => {
+          if (obj.isMesh) { obj.castShadow = true; obj.receiveShadow = true; }
+        });
+        content.updateMatrixWorld(true);
+        const box = new T.Box3().setFromObject(content);
+        const center = box.getCenter(new T.Vector3());
+        const size = box.getSize(new T.Vector3());
+        content.position.sub(center);
+
+        const root = new T.Group();
+        root.add(content);
+        const scale = 1.55 / Math.max(size.x, size.y, size.z);
+        root.scale.setScalar(scale);
+        modelHalfHeight = Math.max(0.18, (size.y * scale) * 0.45);
+        model = root;
+        scene.add(model);
+
+        resetBook();
+        const sphere = new T.Box3().setFromObject(root).getBoundingSphere(new T.Sphere());
+        const half = Math.atan(Math.tan(T.MathUtils.degToRad(camera.fov / 2)) * Math.min(1, camera.aspect));
+        const distance = (sphere.radius / Math.sin(half)) * 1.45;
+        camera.position.copy(new T.Vector3(-0.7, 1.15, -1.65).normalize().multiplyScalar(distance));
+        camera.lookAt(0, -0.15, 0);
+
+        history.replaceState(null, '', `?model=${key}${mode === 'throw' ? '&mode=throw' : ''}`);
+        syncModeButtons();
+      }, undefined, () => {
+        stateEl.textContent = '모델을 불러오지 못했습니다.';
+      });
+    }
+
+    document.querySelectorAll('button[data-model]').forEach(b => {
+      b.onclick = () => load(b.dataset.model);
+    });
+    document.getElementById('mode-rotate').onclick = () => {
+      mode = 'rotate';
+      resetBook();
+      history.replaceState(null, '', `?model=${currentKey}`);
+      syncModeButtons();
+    };
+    document.getElementById('mode-throw').onclick = () => {
+      mode = 'throw';
+      history.replaceState(null, '', `?model=${currentKey}&mode=throw`);
+      syncModeButtons();
+    };
+    document.getElementById('btn-throw-now').onclick = () => {
+      launchBook((Math.random() - 0.5) * 3.2, 4.6 + Math.random() * 1.4, (Math.random() - 0.5) * 2.2);
+    };
+    document.getElementById('btn-reset').onclick = () => resetBook();
+
+    // 포인터 입력: 회전 모드에서는 360° 회전, 던지기 모드에서는 플릭 속도로 책 투척
+    let dragging = false, lastX = 0, lastY = 0, vxTrack = 0, vyTrack = 0, lastMoveTime = 0;
+
+    renderer.domElement.onpointerdown = e => {
+      dragging = true;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      vxTrack = 0;
+      vyTrack = 0;
+      lastMoveTime = performance.now();
+      if (mode === 'throw') physicsActive = false;
+      renderer.domElement.setPointerCapture(e.pointerId);
+    };
+
+    renderer.domElement.onpointermove = e => {
+      if (!dragging || !model) return;
+      const dx = e.clientX - lastX;
+      const dy = e.clientY - lastY;
+      const now = performance.now();
+      const dt = Math.max(8, now - lastMoveTime) / 1000;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      lastMoveTime = now;
+
+      if (mode === 'rotate') {
+        model.rotation.y += dx * 0.008;
+        model.rotation.x += dy * 0.008;
+      } else {
+        model.position.x = T.MathUtils.clamp(model.position.x - dx * 0.006, -2.2, 2.2);
+        model.position.y = T.MathUtils.clamp(model.position.y - dy * 0.006, FLOOR_Y + modelHalfHeight, 1.8);
+        model.rotation.y += dx * 0.006;
+        model.rotation.x += dy * 0.006;
+        vxTrack = (-dx / dt) * 0.0045;
+        vyTrack = (-dy / dt) * 0.0045;
+      }
+    };
+
+    const endDrag = () => {
+      if (!dragging) return;
+      dragging = false;
+      if (mode === 'throw' && model) {
+        const speed = Math.hypot(vxTrack, vyTrack);
+        if (speed > 0.35) {
+          launchBook(
+            T.MathUtils.clamp(vxTrack, -5.5, 5.5),
+            T.MathUtils.clamp(vyTrack + 2.2, 1.5, 6.2),
+            (Math.random() - 0.5) * 1.8
+          );
+        } else {
+          physicsActive = true;
+          vel.set(0, 0, 0);
+        }
+      }
+    };
+    renderer.domElement.onpointerup = endDrag;
+    renderer.domElement.onpointercancel = endDrag;
+
+    onresize = () => {
+      camera.aspect = innerWidth / innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(innerWidth, innerHeight);
+    };
+
+    let prevT = performance.now();
+    renderer.setAnimationLoop(now => {
+      const dt = Math.min(0.032, Math.max(0.004, (now - prevT) / 1000));
+      prevT = now;
+
+      if (model && physicsActive) {
+        vel.y -= 11.5 * dt; // 중력 가속도
+        model.position.addScaledVector(vel, dt);
+        model.rotation.x += angVel.x * dt;
+        model.rotation.y += angVel.y * dt;
+        model.rotation.z += angVel.z * dt;
+
+        // 바닥 충돌 및 반발
+        const minY = FLOOR_Y + modelHalfHeight;
+        if (model.position.y < minY) {
+          model.position.y = minY;
+          if (Math.abs(vel.y) > 0.45) {
+            vel.y = -vel.y * 0.48;
+            vel.x *= 0.78;
+            vel.z *= 0.78;
+            angVel.multiplyScalar(0.68);
+          } else {
+            vel.y = 0;
+            vel.x *= 0.85;
+            vel.z *= 0.85;
+            angVel.multiplyScalar(0.82);
+          }
+        }
+
+        // 좌우/전후 경계 반발
+        if (Math.abs(model.position.x) > 2.3) {
+          model.position.x = Math.sign(model.position.x) * 2.3;
+          vel.x = -vel.x * 0.6;
+        }
+        if (Math.abs(model.position.z) > 2.0) {
+          model.position.z = Math.sign(model.position.z) * 2.0;
+          vel.z = -vel.z * 0.6;
+        }
+
+        // 정지 판정
+        if (model.position.y <= minY + 0.002 && vel.length() < 0.05 && angVel.length() < 0.08) {
+          vel.set(0, 0, 0);
+          angVel.set(0, 0, 0);
+          physicsActive = false;
+        }
+      }
+
+      renderer.render(scene, camera);
+    });
+
+    load(currentKey);
+  </script>
+
+  <!-- portfolio-back-button -->
+  <style>
+  #portfolio-back-btn{position:fixed;top:14px;left:20px;z-index:2147483647;display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:9999px;border:1px solid rgba(128,128,128,0.35);background:rgba(20,20,24,0.82);backdrop-filter:blur(10px);color:#f5f5f7;font:500 13px/1 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;cursor:pointer;text-decoration:none;box-shadow:0 6px 20px rgba(0,0,0,0.22);transition:transform .2s ease,opacity .2s ease;}
+  #portfolio-back-btn:hover{transform:translateX(-2px);opacity:0.92;}
+  </style>
+  <button id="portfolio-back-btn" type="button" onclick="if(window.history.length>1){window.history.back();}else{window.location.href='/work';}">← 뒤로가기</button>
+  <!-- /portfolio-back-button -->
+</body>
+</html>

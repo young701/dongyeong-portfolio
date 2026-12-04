@@ -57,8 +57,8 @@ export default async function ProjectDetailPage({
             {item.liveUrl && (
               <a
                 href={item.liveUrl}
-                target="_blank"
-                rel="noopener noreferrer"
+                target={item.liveUrl.startsWith("http") ? "_blank" : undefined}
+                rel={item.liveUrl.startsWith("http") ? "noopener noreferrer" : undefined}
                 className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium transition-opacity hover:opacity-85"
                 style={{ backgroundColor: "var(--accent)", color: "var(--accent-ink)" }}
               >
@@ -102,15 +102,59 @@ export default async function ProjectDetailPage({
           </div>
         </header>
 
-        {/* 대표 이미지 */}
+        {/* 대표 결과 화면 */}
         {(item.image || item.coverImage) && (
           <figure
-            className="mb-8 overflow-hidden rounded-xl border"
+            className="mb-6 overflow-hidden rounded-xl border"
             style={{ borderColor: "var(--colors-gray6)", backgroundColor: "var(--colors-gray2)" }}
           >
-            <img src={item.image || item.coverImage} alt={!item.image ? `${item.title} 콘셉트 이미지` : item.title} className="block w-full" />
-            {!item.image && <figcaption className="t-meta px-4 py-2">Concept</figcaption>}
+            <img src={item.image || item.coverImage} alt={!item.image ? `${item.title} 콘셉트 이미지` : `${item.title} 실제 결과 화면`} className="block w-full" />
+            <figcaption className="t-meta px-4 py-2.5">
+              {item.image ? `${item.title} · 실제 구현 결과 화면` : "Concept Cover"}
+            </figcaption>
           </figure>
+        )}
+
+        {/* 추가 결과 화면 갤러리 (실제 구동·작업 과정 캡처) */}
+        {item.galleryImages && item.galleryImages.length > 0 && (
+          <section className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2">
+            {item.galleryImages.map((g) => (
+              <figure
+                key={g.src}
+                className="overflow-hidden rounded-xl border"
+                style={{ borderColor: "var(--colors-gray6)", backgroundColor: "var(--colors-gray2)" }}
+              >
+                <img src={g.src} alt={g.caption} className="block aspect-[16/10] w-full object-cover" />
+                <figcaption className="t-meta px-3.5 py-2">{g.caption}</figcaption>
+              </figure>
+            ))}
+          </section>
+        )}
+
+        {/* 핵심 구현 및 검증 포인트 */}
+        {item.details.length > 0 && (
+          <section
+            className="mb-8 rounded-xl border p-5"
+            style={{ borderColor: "var(--colors-gray6)", backgroundColor: "var(--sheet-bg)" }}
+          >
+            <div
+              className="mb-3 text-[11px] font-medium uppercase tracking-wider"
+              style={{ color: "var(--accent-text)", fontFamily: "var(--fonts-mono)" }}
+            >
+              KEY HIGHLIGHTS · 핵심 구현 내용
+            </div>
+            <ul className="space-y-2.5 text-sm leading-relaxed" style={{ color: "var(--colors-gray12)" }}>
+              {item.details.map((detail) => (
+                <li key={detail} className="flex items-start gap-2.5">
+                  <span
+                    className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full"
+                    style={{ backgroundColor: "var(--accent)" }}
+                  />
+                  <span>{detail}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
         )}
 
         {/* 3단계 핵심 흐름도 */}
