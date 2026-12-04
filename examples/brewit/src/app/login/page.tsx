@@ -1,0 +1,1 @@
+export default function LoginPage(){return <main className="p-8"><h1>Security</h1><p>공개본은 로그인·외부 API 연결을 제외했습니다. 기기 내 레시피·커핑 기록은 이용할 수 있습니다.</p></main>}

@@ -1029,3 +1029,5 @@ button, input, textarea, select, code, pre, kbd, samp, svg text { font-family: v
 :root{--debug-stroke:#F7585C;}
 
 .rauno-clip[data-offset="true"]{margin-left:80px}.portfolio-name,.portfolio-categories,.portfolio-actions{color:var(--colors-gray12)}
+
+@keyframes fadeFrames{from{opacity:0}to{opacity:1}}

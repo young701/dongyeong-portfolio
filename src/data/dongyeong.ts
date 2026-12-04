@@ -231,6 +231,8 @@ for (let i = 0; i < 10000; i++) {
   },
   {
     slug: "brewit",
+    liveUrl: "https://instant-beryl-d0edcxs.tmp.now",
+    repoUrl: "https://github.com/young701/dongyeong-portfolio/tree/main/examples/brewit",
     title: "Brewit · 커피 기록 & AI 원두 추출 앱",
     tier: "tier2",
     group: "build",

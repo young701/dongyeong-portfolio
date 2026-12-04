@@ -1,0 +1,1 @@
+import {NextResponse,type NextRequest} from "next/server"; export async function refreshAuthSession(request:NextRequest){return NextResponse.next({request})}

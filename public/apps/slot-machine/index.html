@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DKU AI 스터디 · 주제 추첨</title>
+  <meta name="description" content="단웅이와 함께 해커톤 주제를 뽑아 보세요.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="DKU AI 스터디 · 주제 추첨">
+  <meta property="og:description" content="단웅이와 함께 해커톤 주제를 뽑아 보세요.">
+  <meta property="og:image" content="https://slot-machine-smoky-three.vercel.app/og.jpg">
+  <meta property="og:url" content="https://slot-machine-smoky-three.vercel.app">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <style>
+    :root { --bg:#fbfdff; --ink:#183a63; --blue:#19549e; --muted:#6984a3; --line:#d9e5f2; --row:132px; }
+    * { box-sizing:border-box; }
+    html,body { min-height:100%; margin:0; }
+    body { background:radial-gradient(circle at 84% 62%,#ecf5ff 0,transparent 36%),var(--bg); color:var(--ink); font-family:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,sans-serif; -webkit-font-smoothing:antialiased; }
+    button { font:inherit; }
+    .page { min-height:100vh; min-height:100dvh; display:flex; flex-direction:column; padding:clamp(20px,3.5vw,48px); }
+    .top,.bottom { display:flex; align-items:center; justify-content:center; text-align:center; }
+    .top { padding-bottom:16px; }
+    /* 공식 시그니처는 비율과 색을 바꾸지 않고 그대로 사용한다. */
+    .brand { display:flex; align-items:center; justify-content:center; }
+    .brand-logo { display:block; width:clamp(180px,22vw,235px); height:auto; }
+    .bottom { color:var(--muted); font-size:12px; }
+    .content { position:relative; width:min(100%,1260px); min-height:480px; margin:auto; display:flex; align-items:center; justify-content:center; padding:36px 0 48px; text-align:center; }
+    .machine { width:min(100%,650px); min-width:0; text-align:center; }
+    .window { position:relative; overflow:hidden; height:calc(var(--row)*3); margin:6px 0 2px; -webkit-mask-image:linear-gradient(to bottom,transparent,#000 25%,#000 75%,transparent); mask-image:linear-gradient(to bottom,transparent,#000 25%,#000 75%,transparent); }
+    .strip { will-change:transform; }
+    .item { height:var(--row); display:flex; align-items:center; justify-content:center; padding:0 12px; color:#9ab0c8; font-size:clamp(30px,4.6vw,64px); font-weight:720; line-height:1.15; letter-spacing:-.065em; word-break:keep-all; }
+    .item.selected { color:var(--blue); }
+    .window::before,.window::after { content:''; position:absolute; z-index:1; left:8%; right:8%; height:1px; background:var(--line); pointer-events:none; }
+    .window::before { top:var(--row); }
+    .window::after { bottom:var(--row); }
+    .action { min-width:174px; min-height:52px; padding:0 28px; border:0; border-radius:100px; background:var(--blue); color:white; font-size:15px; font-weight:750; cursor:pointer; transition:background .15s,transform .15s; }
+    .action:hover:not(:disabled) { background:#0d407e; transform:translateY(-2px); }
+    .action:focus-visible { outline:3px solid #86b9ef; outline-offset:3px; }
+    .action:disabled { opacity:.65; cursor:wait; }
+    .status { min-height:42px; margin:14px auto 0; max-width:44ch; color:var(--muted); font-size:13px; line-height:1.45; }
+    .bear-stage { position:absolute; right:0; top:50%; transform:translateY(-50%); display:flex; align-items:center; justify-content:flex-end; width:290px; height:350px; }
+    .bear { position:relative; z-index:2; display:block; width:265px; max-height:100%; object-fit:contain; transform-origin:50% 82%; filter:drop-shadow(0 10px 11px #9abfdf42); pointer-events:none; }
+    .lever { position:absolute; left:0; bottom:26px; width:126px; height:196px; z-index:1; padding:0; border:0; background:none; cursor:pointer; }
+    .lever:focus-visible { outline:3px solid #86b9ef; outline-offset:3px; border-radius:12px; }
+    .lever:disabled { cursor:wait; }
+    .lever-base { position:absolute; left:17px; bottom:0; width:92px; height:25px; border-radius:50%; background:radial-gradient(ellipse at 40% 25%,#a8d4f4 0,#74acd6 56%,#3374af 100%); box-shadow:0 5px 8px #9abfdf45; }
+    .lever-handle { position:absolute; left:-17px; bottom:2px; display:block; width:160px; height:198px; object-fit:contain; transform-origin:50% 93%; filter:drop-shadow(3px 5px 3px #9abfdf3d); transition:transform .38s cubic-bezier(.2,.7,.2,1); }
+    /* 레버를 당긴 자세를 회전이 끝날 때까지 유지해 손잡이와 릴의 동작을 연결한다. */
+    .bear { transition:transform .38s cubic-bezier(.2,.7,.2,1); }
+    .bear-stage.is-spinning .bear { transform:rotate(-7deg) translateY(4px); }
+    .bear-stage.is-spinning .lever-handle { transform:rotate(27deg); }
+    .bottom { padding-top:16px; }
+    .bottom span { color:var(--blue); font-weight:700; }
+    @media (max-width:1200px) {
+      .content { flex-direction:column; min-height:0; padding:32px 0; }
+      .bear-stage { position:relative; right:auto; top:auto; transform:none; width:260px; height:220px; margin:0 auto; }
+      .bear { width:175px; }
+      .lever { left:8px; bottom:4px; transform:scale(.72); transform-origin:left bottom; }
+    }
+    @media (max-width:520px) {
+      :root { --row:112px; }
+      .page { padding:18px; }
+      .item { font-size:clamp(29px,7.8vw,45px); }
+      .window::before,.window::after { left:1%; right:1%; }
+      .bear-stage { width:190px; height:150px; }
+      .bear { width:118px; }
+      .lever { left:0; bottom:0; transform:scale(.48); }
+    }
+    @media (prefers-reduced-motion:reduce) {
+      .action,.bear,.lever-handle { transition:none; }
+    }
+  </style>
+</head>
+<body><p style="position:relative;z-index:20;padding:12px;background:#FFF2F2;font:12px sans-serif">Security · 공개본은 키와 AI 호출 코드를 제외하고 저장된 예시 주제로 동작합니다.</p>
+  <div class="page">
+    <header class="top">
+      <div class="brand">
+        <img class="brand-logo" src="단국대학교-시그니처.png" alt="DKU 단국대학교 공식 로고">
+      </div>
+    </header>
+    <main class="content">
+      <div class="machine">
+        <div class="window" aria-hidden="true"><div class="strip" id="strip"></div></div>
+        <button class="action" id="spin" type="button">주제 뽑기</button>
+        <p class="status" id="status" role="status" aria-live="polite"></p>
+      </div>
+      <div class="bear-stage" id="bear-stage">
+        <button class="lever" id="lever" type="button" aria-label="레버를 당겨 주제 뽑기"><span class="lever-base" aria-hidden="true"></span><img class="lever-handle" src="레버-손잡이.png" alt=""></button>
+        <img class="bear" src="단웅이-컷아웃.png" alt="단웅이가 슬롯머신 레버 옆에 서 있는 모습">
+      </div>
+    </main>
+    <footer class="bottom"><span id="saved-count">저장된 주제 0개</span></footer>
+  </div>
+  <script>
+    // 배포 주소에서는 같은 출처의 /api/topic을 매번 호출한다. 파일 미리보기에서는 예시 문구로 화면만 확인한다.
+    const STORAGE = 'dku-topic-draw-v1';
+    const PREVIEW = true;
+    const DEMO = ['지역 행사 통합 플랫폼','공공시설 접근성 지도','중고 거래 신뢰도 서비스','도시 문제 제보 플랫폼','동네 공간 공유 서비스','실시간 재난 정보 허브','지역 창작자 협업 플랫폼'];
+    const strip = document.getElementById('strip');
+    const windowElement = document.querySelector('.window');
+    const button = document.getElementById('spin');
+    const leverButton = document.getElementById('lever');
+    const status = document.getElementById('status');
+    const bear = document.getElementById('bear-stage');
+    const count = document.getElementById('saved-count');
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let last = '';
+    let spinNumber = 0;
+    function read() {
+      try {
+        const value = JSON.parse(localStorage.getItem(STORAGE));
+        if (Array.isArray(value && value.batches) && Array.isArray(value.drawn)) return value;
+      } catch (_) { /* 저장 기록을 읽을 수 없어도 화면은 열리게 한다. */ }
+      return { batches: [], drawn: [] };
+    }
+    const history = read();
+    function save() { localStorage.setItem(STORAGE, JSON.stringify(history)); }
+    function updateCount() {
+      const total = history.batches.reduce((sum, batch) => sum + batch.topics.length, 0);
+      count.textContent = '저장된 주제 ' + total + '개';
+    }
+    function draw(rows, selected) {
+      strip.replaceChildren(...rows.map((topic, index) => {
+        const element = document.createElement('div');
+        element.className = 'item' + (index === selected ? ' selected' : '');
+        element.textContent = topic;
+        return element;
+      }));
+    }
+    async function newBatch() { return Array.from({length:50},()=>DEMO[Math.floor(Math.random()*DEMO.length)]); }
+    async function generateAndSave() {
+      const topics = await newBatch();
+      history.batches.push({ createdAt:new Date().toISOString(), topics });
+      try { save(); }
+      catch (error) {
+        history.batches.pop();
+        throw new Error('브라우저 저장 공간이 부족합니다.');
+      }
+      updateCount();
+      return topics;
+    }
+    function unusedTopics() {
+      const used = new Set(history.drawn.map(entry => entry.topic));
+      return history.batches.flatMap(batch => batch.topics).filter(topic => !used.has(topic));
+    }
+    function startRolling(topics) {
+      const row = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--row'));
+      const cycle = Array.from({ length:14 }, () => topics[Math.floor(Math.random()*topics.length)]);
+      // 같은 14개를 이어 붙이면 반복 지점에서도 화면이 튀지 않고 계속 내려간다.
+      draw([...cycle,...cycle], -1);
+      strip.style.transform = 'translateY(0)';
+      const duration = 1050;
+      const animation = reduced ? null : strip.animate([
+        { transform:'translateY(0)' },
+        { transform:'translateY(-' + cycle.length*row + 'px)' }
+      ], { duration, iterations:Infinity, easing:'linear' });
+      windowElement.classList.add('is-rolling');
+      return { animation, duration, cycleLength:cycle.length, row };
+    }
+    async function settle(winner, rolling) {
+      const { animation, duration, cycleLength, row } = rolling;
+      if (reduced) {
+        draw(['',winner,''],1);
+        windowElement.classList.remove('is-rolling');
+        return;
+      }
+      // 반복 애니메이션의 현재 위치에서 감속을 시작해 문구가 갑자기 바뀌지 않게 한다.
+      const offset = -cycleLength*row * (((animation.currentTime || 0) % duration) / duration);
+      animation.cancel();
+      const targetIndex = Math.floor(-offset/row) + 11;
+      const end = -(targetIndex-1)*row;
+      strip.children[targetIndex].textContent = winner;
+      strip.children[targetIndex].classList.add('selected');
+      strip.style.transform = 'translateY(' + offset + 'px)';
+      const slowdown = strip.animate([
+        { transform:'translateY(' + offset + 'px)' },
+        { transform:'translateY(' + (end-8) + 'px)', offset:.88 },
+        { transform:'translateY(' + end + 'px)' }
+      ], { duration:1250, easing:'cubic-bezier(.18,.72,.24,1)' });
+      try { await slowdown.finished; } catch (_) { /* 화면이 닫혀도 결과 표시를 마무리한다. */ }
+      slowdown.cancel();
+      strip.style.transform = 'translateY(' + end + 'px)';
+      windowElement.classList.remove('is-rolling');
+    }
+    draw(['','주제를 뽑아보세요',''],1);
+    updateCount();
+    if (PREVIEW) status.textContent = '파일 미리보기에서는 예시 주제로 움직임을 확인할 수 있어요.';
+    leverButton.addEventListener('click', () => button.click());
+    button.addEventListener('click', async () => {
+      button.disabled = true;
+      leverButton.disabled = true;
+      bear.classList.add('is-spinning');
+      status.textContent = PREVIEW ? '예시 주제를 고르는 중' : '새 주제 50개를 만드는 중…';
+      const thisSpin = ++spinNumber;
+      let rolling;
+      let generationError = null;
+      let generated = false;
+      try {
+        // 매 클릭마다 50개를 새로 요청한다. 저장된 주제가 있으면 결과는 기다리지 않고 먼저 보여준다.
+        const generation = generateAndSave().then(
+          () => { generated = true; },
+          error => { generated = true; generationError = error; }
+        );
+        const passing = unusedTopics().length ? unusedTopics() : DEMO;
+        rolling = startRolling(passing);
+        // API가 바로 끝나도 릴이 잠깐은 연속으로 돌고 난 뒤 감속하도록 한다.
+        await new Promise(resolve => setTimeout(resolve,650));
+        let choices = unusedTopics();
+        if (!choices.length) {
+          await generation;
+          if (generationError) throw generationError;
+          choices = unusedTopics();
+        }
+        if (!choices.length) throw new Error('뽑을 수 있는 새 주제가 없습니다.');
+        const winnerChoices = choices.filter(topic => topic !== last);
+        const winner = (winnerChoices.length ? winnerChoices : choices)[Math.floor(Math.random()*(winnerChoices.length || choices.length))];
+        history.drawn.push({ createdAt:new Date().toISOString(), topic:winner });
+        try { save(); }
+        catch (_) { history.drawn.pop(); throw new Error('뽑은 주제를 저장하지 못했습니다.'); }
+        await settle(winner,rolling);
+        last = winner;
+        status.textContent = PREVIEW ? '예시 주제 · ' + winner : winner + (generated ? '' : ' · 새 주제 50개 추가 중');
+        button.textContent = '다시 뽑기';
+        generation.then(() => {
+          if (thisSpin !== spinNumber || PREVIEW) return;
+          status.textContent = generationError ? winner + ' · 추가 생성 실패: ' + generationError.message : winner + ' · 새 주제 50개 저장 완료';
+        });
+      } catch (error) {
+        rolling?.animation?.cancel();
+        windowElement.classList.remove('is-rolling');
+        status.textContent = error.message || '주제를 가져오지 못했습니다.';
+        draw(['',last || '다시 시도해 주세요',''],1);
+        strip.style.transform = 'translateY(0)';
+      } finally {
+        rolling?.animation?.cancel();
+        bear.classList.remove('is-spinning');
+        button.disabled = false;
+        leverButton.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

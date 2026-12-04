@@ -166,7 +166,7 @@ export default function AboutPage() {
           <section id="capabilities" style={{ marginTop: "var(--section-gap)" }}>
             <div className="t-eyebrow uppercase">05 · CAPABILITIES</div>
             <h2 className="t-h2 mt-2">Tools</h2>
-            <div className="tool-logo-grid">{["python","typescript","react","nextdotjs","threedotjs","blender","figma","notion","sqlite","googlecolab","google","fastapi"].map(name=><figure key={name}><img src={assetPath(`/assets/tools/${name}.svg`)} alt={name} /><figcaption>{name}</figcaption></figure>)}</div>
+            <div className="tool-logo-grid">{["figma", "threedotjs", "googlegemini", "nextdotjs", "openai", "python", "notion", "googlecolab", "fastapi", "sqlite", "pydantic", "blender", "google", "typescript", "photoshop", "anthropic", "illustrator", "react"].map(name=><figure key={name}><img src={assetPath(`/assets/tools/${name}.svg`)} alt={name} /><figcaption>{({python:"Python",typescript:"TypeScript",react:"React",nextdotjs:"Next.js",threedotjs:"Three.js",blender:"Blender",figma:"Figma",notion:"Notion",sqlite:"SQLite",googlecolab:"Colab",google:"Google",fastapi:"FastAPI",anthropic:"Anthropic",googlegemini:"Gemini",pydantic:"Pydantic",photoshop:"Photoshop",illustrator:"Illustrator",openai:"OpenAI"} as Record<string,string>)[name] || name}</figcaption></figure>)}</div>
             <div className="mt-6 divide-y border-t" style={{ borderColor: "var(--colors-gray6)" }}>
               {CAPABILITY_GROUPS.map((group) => (
                 <div
