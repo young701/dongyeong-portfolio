@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Check, Plus } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Plus } from "lucide-react";
+import { ReadingScan, ToolTiles } from "@/components/MotionElements";
 import { Minimap } from "@/components/Minimap";
 import { assetPath } from "@/data/dongyeong";
 
-const STACK_CARDS = ["Python", "FastAPI", "Apify", "Gemini", "SQLite"];
 
 // 오직 매거진 AI 분석 대시보드 코드에서 내린 실제 설계 판단 4가지만 담습니다.
 const DASHBOARD_DECISIONS = [
@@ -80,112 +80,41 @@ const FAQS = [
   },
 ];
 
-// 매거진 AI 분석 대시보드 전용 케이스 스터디 페이지 (대시보드와 무관한 내용 전부 제거)
+// 읽기 스캔라인과 기술 카드·체크리스트·큰 CTA를 실제 대시보드 내용으로 복원합니다.
 export default function DashboardShowcasePage() {
-  const [expandedWall, setExpandedWall] = useState(false);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [activeUnit, setActiveUnit] = useState(0);
-  const scanRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    let raf = 0;
-    const update = () => {
-      const docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      const ratio = Math.min(1, Math.max(0, window.scrollY / docH));
-      const y = 212 + ratio * Math.min(340, window.innerHeight * 0.48);
-      if (scanRef.current) {
-        scanRef.current.style.transform = `translate3d(0, ${y}px, 0)`;
-      }
-      raf = 0;
-    };
-    const onScroll = () => {
-      if (!raf) raf = requestAnimationFrame(update);
-    };
-    update();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      if (raf) cancelAnimationFrame(raf);
-    };
-  }, []);
 
   return (
-    <div className="dd-root relative min-h-screen pb-32">
+    <div className="dd-root dashboard-motion relative min-h-screen pb-32">
       <Minimap />
-
-      {/* 화면 가로지르는 1px 주황 스캔라인 */}
-      <div
-        ref={scanRef}
-        className="print-hide pointer-events-none fixed inset-x-0 top-0 z-30 will-change-transform"
-        style={{ transform: "translate3d(0, 212px, 0)" }}
-      >
-        <div className="relative flex w-full items-center">
-          <span className="ml-2 text-[9px] leading-none" style={{ color: "var(--accent-text)" }} aria-hidden="true">
-            ▶
-          </span>
-          <div className="h-px flex-1" style={{ backgroundColor: "var(--orange2)" }} />
-        </div>
-        <div className="mx-auto flex max-w-[1200px] justify-end px-6 sm:px-10">
-          <Link
-            href="/work"
-            className="pointer-events-auto inline-block px-3 py-1.5 text-[10px] font-medium tracking-[0.12em] uppercase transition-opacity hover:opacity-85"
-            style={{ backgroundColor: "var(--accent)", color: "var(--accent-ink)", fontFamily: "var(--fonts-mono)" }}
-          >
-            ALL WORK
-          </Link>
-        </div>
-      </div>
-
-      {/* 왼쪽 세로 눈금자 */}
-      <aside
-        aria-hidden="true"
-        className="dd-ruler pointer-events-none fixed left-5 top-[224px] z-20 hidden flex-col gap-[7px] lg:flex"
-      >
-        {Array.from({ length: 42 }).map((_, idx) => {
-          const isMajor = idx % 6 === 5;
-          return (
-            <span
-              key={idx}
-              className="block h-px"
-              style={{
-                width: isMajor ? "28px" : "18px",
-                backgroundColor: isMajor ? "var(--colors-gray12)" : "var(--colors-gray9)",
-                opacity: isMajor ? 0.85 : 0.45,
-              }}
-            />
-          );
-        })}
-      </aside>
+      <ReadingScan />
 
       <div className="dd-container">
         <main className="dd-sheet">
-          {/* SECTION 1: 2열 스위스 헤더 + 대시보드 문제 정의 + 실제 화면 */}
+          {/* SECTION 1: 대시보드 문제 정의 + 실제 화면 */}
           <section>
-            <header className="grid grid-cols-1 gap-8 sm:grid-cols-2">
-              <div>
-                <Link
-                  href="/work"
-                  aria-label="Work 목록으로 돌아가기"
-                  title="Work 목록으로 돌아가기"
-                  className="mt-1.5 inline-block h-5 w-5 rounded-full transition-transform hover:scale-110"
-                  style={{ backgroundColor: "var(--orange2)" }}
-                />
+            <header className="border-b pb-6" style={{ borderColor: "var(--colors-gray6)" }}>
+              <div className="t-eyebrow uppercase">
+                Project
               </div>
-
+              <a className="inline-block mt-4 underline" href={assetPath("/apps/dashboard/index.html")}>Open App ↗</a>
+              <h1 className="t-h1 mt-2">
+                매거진 AI 분석 대시보드
+              </h1>
               <nav
                 aria-label="대시보드 상세 목차"
-                className="flex flex-col items-start gap-1 text-[20px] font-medium leading-[32px]"
-                style={{ color: "var(--colors-gray12)" }}
+                className="mt-4 flex flex-wrap gap-4 text-sm font-semibold"
+                style={{ color: "var(--colors-gray11)" }}
               >
-                <a href="#architecture" className="hover:opacity-55">Architecture</a>
-                <a href="#decisions" className="hover:opacity-55">Decisions</a>
-                <a href="#structure" className="hover:opacity-55">Flow (3 Steps)</a>
-                <a href="#scope" className="hover:opacity-55">Scope &amp; FAQ</a>
-                <Link href="/work" className="hover:opacity-55">← Work</Link>
+                <a href="#architecture" className="hover:underline">아키텍처 (Architecture)</a>
+                <a href="#decisions" className="hover:underline">설계 판단 (Decisions)</a>
+                <a href="#structure" className="hover:underline">3단계 흐름 (Flow)</a>
+                <a href="#scope" className="hover:underline">검증 범위 &amp; FAQ</a>
               </nav>
             </header>
 
-            <div className="dd-body-text mt-24 grid grid-cols-1 gap-8 sm:mt-28 sm:grid-cols-2">
+            <div className="dd-body-text mt-10 max-w-[700px] space-y-5">
               <p>
                 콘텐츠를 기획할 때마다 참고 매거진의 게시물과 반응을 수작업으로 훑고 비교하는
                 반복 조사를 한곳에 모으고 싶었습니다.
@@ -229,9 +158,9 @@ export default function DashboardShowcasePage() {
 
             <div className="dd-body-text mt-8 space-y-6">
               <p>
-                <strong>app.py</strong>에서 계정 자료 조회·수집(`/api/analyze`)과 참여율 계산
-                (`_post_engagement`)을 처리하고, <strong>store.py</strong>에서 계정 원자료
-                (`accounts`)와 AI 분석 결과(`ai_saved`)를 분리 저장합니다.
+                <strong>app.py</strong>에서 계정 자료 조회·수집(<code>/api/analyze</code>)과 참여율 계산
+                (<code>_post_engagement</code>)을 처리하고, <strong>store.py</strong>에서 계정 원자료
+                (<code>accounts</code>)와 AI 분석 결과(<code>ai_saved</code>)를 분리 저장합니다.
               </p>
               <p>
                 <strong>gemini.py</strong>에는 매거진 브랜드의 주제와 문체 지침을 기본값으로
@@ -239,23 +168,40 @@ export default function DashboardShowcasePage() {
               </p>
             </div>
 
-            <div className="mt-14">
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
-                {STACK_CARDS.map((tech) => (
+            {/* 4노드 인라인 아키텍처 다이어그램 */}
+            <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-4">
+              {[
+                { step: "01", title: "Apify 수집", sub: "사용자 요청 시 갱신" },
+                { step: "02", title: "FastAPI (app.py)", sub: "결측치 제외 · 중앙값" },
+                { step: "03", title: "SQLite (store.py)", sub: "accounts / ai_saved 분리" },
+                { step: "04", title: "Gemini (gemini.py)", sub: "브랜드 문체 지침 변환" },
+              ].map((node) => (
+                <div
+                  key={node.step}
+                  className="rounded-xl border p-4"
+                  style={{
+                    borderColor: "var(--colors-gray6)",
+                    backgroundColor: "var(--sheet-bg)",
+                  }}
+                >
                   <div
-                    key={tech}
-                    className="flex h-24 items-center justify-center rounded-xl border px-4 text-base font-medium"
-                    style={{
-                      borderColor: "var(--colors-gray6)",
-                      backgroundColor: "var(--colors-gray2)",
-                      color: "var(--colors-gray12)",
-                      fontFamily: "var(--fonts-mono)",
-                    }}
+                    className="text-[11px] font-medium"
+                    style={{ color: "var(--accent-text)", fontFamily: "var(--fonts-mono)" }}
                   >
-                    {tech}
+                    NODE {node.step}
                   </div>
-                ))}
-              </div>
+                  <div className="mt-1 text-sm font-medium" style={{ color: "var(--colors-gray12)" }}>
+                    {node.title}
+                  </div>
+                  <div className="mt-1 text-xs" style={{ color: "var(--colors-gray11)" }}>
+                    {node.sub}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="mt-8">
+              <ToolTiles />
               <div
                 className="mt-4 flex items-center justify-center gap-2 text-center text-sm"
                 style={{ color: "var(--colors-gray11)" }}
@@ -269,50 +215,29 @@ export default function DashboardShowcasePage() {
             </div>
           </section>
 
-          {/* SECTION 3: 블러-포커스 대시보드 설계 판단 4가지 */}
-          <section
-            id="decisions"
-            className="relative flex flex-col items-center"
-            style={{ marginTop: "var(--section-gap)" }}
-          >
-            <div
-              className="dd-testimonials w-full"
-              style={{ maxHeight: expandedWall ? "2400px" : "8lh" }}
-            >
+          {/* SECTION 3: 대시보드 설계 판단 4가지 (단일 열 리스트) */}
+          <section id="decisions" style={{ marginTop: "var(--section-gap)" }}>
+            <h2 className="dd-section-title">
+              <span className="dd-section-indicator" aria-hidden="true" />
+              Design Decisions
+            </h2>
+            <div className="mt-8 divide-y border-t" style={{ borderColor: "var(--colors-gray6)" }}>
               {DASHBOARD_DECISIONS.map((item) => (
-                <span key={item.name}>
-                  <a href="#structure">
-                    {item.quote}
-                    <span className="dd-testimonial-meta">
-                      <span style={{ color: "var(--accent-text)" }}>{item.name}</span>
-                      <span style={{ marginLeft: "6ch", color: "var(--colors-gray11)" }}>
-                        {item.role}
-                      </span>
-                    </span>
-                  </a>{" "}
-                </span>
-              ))}
-
-              {!expandedWall && (
                 <div
-                  data-fade="true"
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 bottom-0 h-28 transition-opacity duration-150"
-                  style={{
-                    background: "linear-gradient(to bottom, transparent, var(--sheet-bg) 92%)",
-                  }}
-                />
-              )}
+                  key={item.name}
+                  className="py-6"
+                  style={{ borderColor: "var(--colors-gray6)" }}
+                >
+                  <div className="flex flex-wrap items-baseline gap-2.5">
+                    <span className="t-h3">{item.name}</span>
+                    <span className="t-meta">{item.role}</span>
+                  </div>
+                  <p className="t-body mt-2.5 max-w-[700px]">
+                    {item.quote}
+                  </p>
+                </div>
+              ))}
             </div>
-
-            <button
-              type="button"
-              onClick={() => setExpandedWall((prev) => !prev)}
-              className="mt-5 text-sm font-medium transition-opacity hover:opacity-65"
-              style={{ color: "var(--colors-gray11)" }}
-            >
-              {expandedWall ? "설계 판단 접기 ⌃" : "설계 판단 전체 보기 ⌄"}
-            </button>
           </section>
 
           {/* SECTION 4: 3단계 구현 흐름 */}
@@ -354,23 +279,20 @@ export default function DashboardShowcasePage() {
               {UNITS[activeUnit].description}
             </p>
 
-            <div className="mt-6 grid gap-3 sm:grid-cols-2">
+            <div className="mt-6 space-y-3">
               {UNITS[activeUnit].items.map((item, idx) => (
                 <div
                   key={item}
-                  className="flex items-baseline justify-between gap-3 rounded-xl border px-4 py-3.5"
+                  className="flex items-baseline justify-between gap-3 rounded-xl border px-5 py-4"
                   style={{
                     borderColor: "var(--colors-gray6)",
                     backgroundColor: "var(--colors-gray2)",
                   }}
                 >
-                  <span className="text-base font-medium" style={{ color: "var(--colors-gray12)" }}>
+                  <span className="text-base font-bold" style={{ color: "var(--colors-gray12)" }}>
                     {item}
                   </span>
-                  <span
-                    className="shrink-0 text-xs"
-                    style={{ color: "var(--colors-gray11)", fontFamily: "var(--fonts-mono)" }}
-                  >
+                  <span className="t-meta shrink-0">
                     {String(idx + 1).padStart(2, "0")}
                   </span>
                 </div>
@@ -385,23 +307,26 @@ export default function DashboardShowcasePage() {
               Scope &amp; FAQ
             </h2>
 
-            <ul className="mt-6 space-y-4">
+            <ul className="restored-checklist mt-6 space-y-4">
               {[
                 "수집 계정 자료(accounts)와 AI 분석 결과(ai_saved)를 SQLite에 분리 저장하고 재조회하는 구조 구현",
                 "비공개 좋아요 제외 및 평균·중앙값 동시 표시 계산 기준 구현",
                 "일부 이미지 URL 만료 및 저장 시점 차이에 따른 재검토 필요성 명시",
-                "조사 시간 단축·반응 개선 등 미측정 수치는 성과로 기재하지 않음",
+                "참고 계정의 공개 게시물 데이터를 기준으로 분석·비교 구조를 설계함",
               ].map((line) => (
                 <li key={line} className="dd-body-text relative pl-8 sm:pl-0">
                   <Check
                     className="absolute left-0 top-2.5 h-5 w-5 sm:-left-8"
-                    style={{ color: "var(--accent-text)" }}
+                    style={{ color: "var(--motion-orange)" }}
                   />
                   <span>{line}</span>
                 </li>
               ))}
             </ul>
 
+            <Link href="/contact" className="restored-register-button">
+              <span>Contact</span><span className="register-arrow"><ArrowRight aria-hidden="true" /></span>
+            </Link>
             <div className="mt-12 divide-y" style={{ borderColor: "var(--colors-gray6)" }}>
               {FAQS.map((item, idx) => {
                 const isOpen = openFaq === idx;

@@ -1,111 +1,22 @@
 "use client";
-
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Moon, Sun } from "lucide-react";
 import { useTheme } from "./ThemeProvider";
-
-interface MinimapProps {
-  trackerRef?: React.RefObject<HTMLDivElement | null>;
-}
-
+interface MinimapProps { trackerRef?: React.RefObject<HTMLDivElement | null>; activeFrame?: number; onSelectFrame?: (index: number) => void; }
 export const MINIMAP_TOTAL_LINES = 20;
-export const MINIMAP_TRACKER_MAX_X = (MINIMAP_TOTAL_LINES - 1) * 10 - 30; // 160px
-
-// 상단 미니맵: 홈에서는 20눈금 스크롤 트래커, 서브페이지에서는 Index / About / Work / Resume / Contact 바로가기
-export function Minimap({ trackerRef }: MinimapProps) {
-  const pathname = usePathname();
-  const { theme, toggleTheme } = useTheme();
-  const isIndex = pathname === "/";
-
-  const isWork =
-    pathname.startsWith("/work") ||
-    pathname.startsWith("/projects") ||
-    pathname.startsWith("/craft");
-
-  const isAbout = pathname.startsWith("/about") || pathname.startsWith("/notes");
-
-  return (
-    <>
-      <div className="rauno-minimap" aria-label="Minimap Navigation">
-        {Array.from({ length: MINIMAP_TOTAL_LINES }).map((_, i) => (
-          <div
-            key={i}
-            className="rauno-minimap-line"
-            style={{ opacity: isIndex && i < 3 ? 0.35 : 1 }}
-          />
-        ))}
-
-        {isIndex ? (
-          <div
-            ref={trackerRef}
-            className="rauno-minimap-tracker"
-            style={{ transform: "translate3d(0px, 0, 0)" }}
-            aria-hidden="true"
-          />
-        ) : (
-          <>
-            <Link
-              href="/"
-              className="rauno-minimap-tracker"
-              data-active="false"
-              style={{ transform: "translate3d(0px, 0, 0)" }}
-              title="Index"
-              aria-label="Index"
-            />
-            <Link
-              href="/about"
-              className="rauno-minimap-tracker"
-              data-active={isAbout ? "true" : "false"}
-              style={{ transform: "translate3d(40px, 0, 0)" }}
-              title="About"
-              aria-label="About"
-            />
-            <Link
-              href="/work"
-              className="rauno-minimap-tracker"
-              data-active={isWork ? "true" : "false"}
-              style={{ transform: "translate3d(80px, 0, 0)" }}
-              title="Work"
-              aria-label="Work"
-            />
-            <Link
-              href="/resume"
-              className="rauno-minimap-tracker"
-              data-active={pathname.startsWith("/resume") ? "true" : "false"}
-              style={{ transform: "translate3d(120px, 0, 0)" }}
-              title="Resume (이력서)"
-              aria-label="Resume"
-            />
-            <Link
-              href="/contact"
-              className="rauno-minimap-tracker"
-              data-active={pathname.startsWith("/contact") ? "true" : "false"}
-              style={{ transform: "translate3d(160px, 0, 0)" }}
-              title="Contact"
-              aria-label="Contact"
-            />
-          </>
-        )}
-      </div>
-
-      {/* 우상단 미니 다크/라이트 토글 (단축키 T) */}
-      <button
-        type="button"
-        onClick={toggleTheme}
-        title="Toggle Theme (T)"
-        aria-label="Toggle dark or light theme"
-        className="fixed right-5 top-5 z-50 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] transition-opacity hover:opacity-75"
-        style={{
-          borderColor: "var(--colors-gray6)",
-          backgroundColor: "var(--sheet-bg)",
-          color: "var(--colors-gray11)",
-          fontFamily: "var(--fonts-mono)",
-        }}
-      >
-        {theme === "dark" ? <Sun className="h-3 w-3" /> : <Moon className="h-3 w-3" />}
-        <span>{theme === "dark" ? "LIGHT" : "DARK"}</span>
-      </button>
-    </>
-  );
+export const MINIMAP_TRACKER_MAX_X = 160;
+const NAV = [{label:"Home",href:"/",frame:0},{label:"About",href:"/about",frame:1},{label:"Work",href:"/work",frame:2},{label:"Resume",href:"/resume",frame:3},{label:"Contact",href:"/contact",frame:4}];
+// 출판 포트폴리오의 고정 가장자리 프레임을 모든 페이지가 공유합니다.
+export function Minimap({trackerRef, activeFrame=0, onSelectFrame}:MinimapProps) {
+ const pathname=usePathname(); const {theme,toggleTheme}=useTheme(); const [clock,setClock]=useState(""); const [open,setOpen]=useState(false);
+ useEffect(()=>{const update=()=>setClock(new Intl.DateTimeFormat("ko-KR",{timeZone:"Asia/Seoul",hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date()));update();const timer=setInterval(update,1000);return()=>clearInterval(timer)},[]);
+ return <>
+  <Link href="/" className="portfolio-name print-hide">임동영</Link>
+  <nav className="portfolio-categories print-hide" aria-label="주요 메뉴">{NAV.map(item=> pathname==="/" && onSelectFrame ? <button key={item.label} onClick={()=>onSelectFrame(item.frame)} aria-current={activeFrame===item.frame?"page":undefined}>{item.label}</button>:<Link key={item.label} href={item.href} aria-current={pathname===item.href?"page":undefined}>{item.label}</Link>)}</nav>
+  <div className="portfolio-actions print-hide"><button onClick={toggleTheme} aria-label="테마 전환">{theme==="dark"?"Light":"Dark"}</button><button className="portfolio-menu-button" onClick={()=>setOpen(!open)} aria-label="메뉴" aria-expanded={open}><i/><i/></button></div>
+  {open && <nav className="portfolio-menu print-hide" aria-label="전체 메뉴">{[...NAV,{label:"Gallery",href:"/craft",frame:2}].map(item=><Link key={item.label} href={item.href} onClick={()=>setOpen(false)}>{item.label}</Link>)}</nav>}
+  <div className="rauno-minimap restored-minimap print-hide" aria-label="눈금 미니맵">{Array.from({length:20},(_,i)=><span key={i} className="rauno-minimap-line"/>)}<div ref={trackerRef} className="rauno-minimap-tracker" style={{transform:`translate3d(${activeFrame/5*160}px,0,0)`}}/>{pathname==="/"&&onSelectFrame&&<div className="minimap-targets">{[...NAV,{label:"Manifesto",href:"/",frame:5}].map(item=><button key={item.label} title={item.label} aria-label={`${item.label} 카드로 이동`} onClick={()=>onSelectFrame(item.frame)}/>)}</div>}</div>
+  <footer className="portfolio-footer print-hide"><div className="portfolio-location"><time suppressHydrationWarning>{clock}</time><span>Seoul</span><span>© 임동영</span></div><div className="portfolio-ticker" aria-label="소개"><div>{[0,1].map(i=><span key={i} aria-hidden={i===1}>읽고, 만들고, 연결합니다. · AI · Media · Design · </span>)}</div></div></footer>
+ </>;
 }

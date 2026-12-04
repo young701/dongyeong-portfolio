@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowLeft, ArrowUpRight, Mail, MapPin, Phone, Printer } from "lucide-react";
+import { ArrowUpRight, Mail, MapPin, Phone, Printer } from "lucide-react";
 import { Minimap } from "@/components/Minimap";
 import { assetPath, CAPABILITY_GROUPS, PROFILE } from "@/data/dongyeong";
 
@@ -41,65 +41,62 @@ const CORE_PROJECTS = [
     ],
   },
   {
-    title: "Gemini 캐릭터 대화 서비스",
-    badge: "주요 프로젝트 · 개인 기획·제작",
-    stack: "Next.js · Gemini · 로컬 저장",
-    href: "/projects/gemini-character-chat",
-    bullets: [
-      { text: "기존 서비스를 참고해 캐릭터·문체·사용자 설정을 하나의 대화 지침으로 구성" },
-      { text: "Gemini 답변 스트리밍 → 대화 저장 → 되감기·재생성 흐름 구현" },
-    ],
-  },
-  {
-    title: "Gemini 해커톤 주제 생성기",
-    badge: "주요 프로젝트 · 개인 제작 · Live",
-    stack: "JavaScript · Next.js · Gemini API · Vercel",
-    href: "/work/slot-machine",
-    bullets: [
-      { text: "주제 선정의 어려움을 생성 요청 → JSON 응답 → 저장·추첨 흐름으로 구체화" },
-      { text: "초보자의 2시간 내 구현 범위와 입력·산출물이 드러나도록 생성 지침 작성" },
-    ],
-  },
-  {
     title: "3D 서평 포트폴리오",
     badge: "주요 프로젝트 · 개인 기획·제작 · 3D",
     stack: "TypeScript · Three.js · Vite · WebGL",
     href: "/projects/3d-book-portfolio",
     bullets: [
-      { text: "sebneil.com의 3D 원형 갤러리 원리를 역분석해 달 출판사 실도서 30권 3D 단행본 리그 구현" },
+      { text: "달 출판사 실도서 30권을 책등·책날개·곡면 속지 5장의 3D 단행본 리그로 구현" },
       { text: "드래그·던지기·바닥 충돌 물리 인터랙션과 6열 아카이브 표, 반응형 모바일 전환 구현" },
+    ],
+  },
+  {
+    title: "마통 탈출 가계부 PWA",
+    badge: "주요 프로젝트 · 라이브 앱 · PWA",
+    stack: "PWA · HTML/JS · localStorage · Mobile UX",
+    href: "/projects/matong-ledger",
+    bullets: [
+      { text: "외부 서버 없이 기기에만 저장되는 홈 화면 설치형 가계부 PWA(GitHub Pages) 직접 제작·배포" },
+      { text: "아이폰 SE3(375×667) 입력 시트 넘침·고정비 잔액 합산 누락 버그 수정 및 첫 화면 백업 붙여넣기 UX 구현" },
+    ],
+  },
+  {
+    title: "인스턴트 프레임 · 크롭 퍼즈 테스트 웹 앱",
+    badge: "주요 프로젝트 · 라이브 앱 · 테스트 검증",
+    stack: "HTML/Canvas · Node Assert · Fuzz Test",
+    href: "/projects/instant-frame",
+    bullets: [
+      { text: "4종 즉석사진 프레임 비율과 줌·드래그 크롭 기능을 단일 파일 웹 앱으로 제작·배포" },
+      { text: "AI가 작성한 크롭 수학 코드를 10,000회 무작위 경계값 퍼즈 테스트(crop.test.mjs)로 검증" },
     ],
   },
 ];
 
 const SUPPORT_ACTIVITIES = [
   {
-    title: "비전공자 AI 스터디 발표·실습 준비",
-    badge: "개인 발표자료 제작",
-    meta: "첫 모임 발표 구성 · HTML 발표자료",
+    title: "교안·녹취 기반 개인 학습자료 제작",
+    badge: "개인 학습 프로젝트",
+    meta: "NotebookLM · AI 작업 흐름 · HTML · PDF",
+    bullets: [
+      "교안·녹취 → 원문 정리 → 설명·연습·해설로 이어지는 AI 학습 파이프라인 구성",
+      "출처와 미확인 항목을 남기고 비교표·복습본·연습시험을 목적별로 제작",
+    ],
+  },
+  {
+    title: "비전공자 AI 스터디 진행 방식 제안·준비",
+    badge: "진행 방식 제안·준비 자료",
+    meta: "첫 모임 구성 · HTML 자료",
     bullets: [
       "모두의연구소를 벤치마킹하며 AI 스터디 진행 방식을 직접 제안",
       "원하는 결과물과 준비 시간을 묻는 질문, 함께 실습할 방식을 논의할 자료 제작",
     ],
   },
-  {
-    title: "교안·녹취 기반 개인 학습자료 제작",
-    badge: "개인 학습 프로젝트",
-    meta: "NotebookLM · AI 작업 지침 · HTML · PDF",
-    bullets: [
-      "교안·녹취 → 원문 정리 → 설명·연습·해설로 이어지는 AI 제작 지침 구성",
-      "출처와 미확인 항목을 남기고 비교표·복습본·연습시험을 목적별로 제작",
-    ],
-  },
-  {
-    title: "동기·후배 AI 학습 지원 및 지침서 제작",
-    badge: "시험·과제 준비 과정",
-    meta: "설명 및 AI용 작업 지침",
-    bullets: [
-      "판단 없이 AI에 의존하거나 토큰을 과도하게 쓰는 학습 과정의 병목 파악",
-      "작업 흐름을 설명하고 AI에게 제공할 지침서를 작성해 학습 과정 개선 지원",
-    ],
-  },
+];
+
+const AWARDS = [
+  { title: "더:단백 IMC 콘텐츠 경쟁 PT 대상", meta: "빙그레 · 2023 · 팀 수상" },
+  { title: "마보 경쟁 PT 우수상", meta: "마보 · 2023 · 팀 수상" },
+  { title: "MEDI CHECK 경쟁 PT 장려상", meta: "한국건강관리협회 · 2023 · 팀 수상" },
 ];
 
 const DATA_PROJECTS = [
@@ -134,13 +131,13 @@ const DATA_PROJECTS = [
     ],
   },
   {
-    title: "야구 유니폼 리브랜딩 워크플로",
+    title: "야구 유니폼 리브랜딩 워크플로우",
     badge: "가상 과제 · Colab",
     stack: "이미지 검색 · 시각 분석 · 생성형 AI",
     href: "https://colab.research.google.com/drive/1OpBEQ8LJuGWyl_6YIkuzbsL9doR5vIdc",
     bullets: [
       "유니폼 이미지 분석 → 가상 구단 콘셉트 브리프 → 영문 이미지 프롬프트 구성",
-      "가상 구단 콘셉트 과제로 실제 구단 수행 이력과 구분",
+      "실제 구단 의뢰가 아닌 가상 구단 콘셉트 과제로 수행",
     ],
   },
   {
@@ -169,7 +166,7 @@ const MOTIVATION_PARAGRAPHS = [
   "광고홍보 전공 수업에서 AI로 시장과 타깃을 분석하며, 전공에서 배운 기획을 AI와 연결할 수 있다는 가능성을 발견했습니다. 무엇을 알아야 기획의 방향을 정할 수 있는지 생각하고, 필요한 정보를 AI로 탐색하는 과정이 흥미로웠습니다. 이후 AI를 계속 공부하며 매거진 분석 대시보드와 여러 도구를 직접 기획·제작했습니다. 관심은 개별 기능을 사용하는 데서 업무의 순서와 판단 기준을 설계하는 일로 넓어졌습니다.",
   "그 과정에서 제가 지향하는 AX의 방향도 구체화됐습니다. AI가 맡을 작업을 정하고, 사람이 확인할 지점을 남기며, 결과가 다음 행동으로 이어지도록 흐름을 만드는 것입니다. 매거진 대시보드에서는 게시물 수집·분석·저장을 연결하고, 이미 모은 자료를 다시 확인할 수 있도록 구성했습니다. 기획에 필요한 정보를 정하는 관점과 이를 작동하는 도구로 구현하는 경험을 함께 쌓고자 했습니다.",
   "모두의연구소와의 접점은 AI 스터디를 어떻게 진행할지 고민하던 때 시작됐습니다. 모두의연구소를 알게 된 뒤 이를 벤치마킹해 스터디 진행 방식을 직접 제안했습니다. 저에게 모두의연구소는 지원을 준비하며 처음 접한 기관이 아니라, 함께 배우는 방식을 고민할 때 참고했던 곳입니다. 제가 배운 방법을 다른 사람과 나누고, 그 과정에서 다시 배우려는 태도를 교육 현장에서도 이어가고 싶습니다.",
-  "동기·후배들의 AI 학습을 도운 경험은 보조강사 지원을 결심하는 계기가 됐습니다. 시험과 과제를 준비하면서 토큰을 과도하게 사용하거나, 결과를 검토하지 않고 판단까지 AI에 맡기는 모습을 보았습니다. 저는 작업 흐름을 설명하고 AI에게 제공할 지침서를 작성해 학습을 도왔습니다. 이 경험을 통해 도구의 기능을 아는 것과 자신의 과제에 맞게 사용하는 것 사이에 간격이 있다는 점에 주목하게 됐습니다.",
+  "동기·후배들의 AI 학습을 도운 경험은 보조강사 지원을 결심하는 계기가 됐습니다. 시험과 과제를 준비하면서 토큰을 과도하게 사용하거나, 결과를 검토하지 않고 판단까지 AI에 맡기는 모습을 보았습니다. 저는 작업 흐름을 단계별로 나누어 설명하며 학습을 도왔습니다. 이 경험을 통해 도구의 기능을 아는 것과 자신의 과제에 맞게 사용하는 것 사이에 간격이 있다는 점에 주목하게 됐습니다.",
   "모두의연구소의 보조강사로서 이 간격을 좁히는 역할을 하고 싶습니다. 학습자가 하려는 일과 현재 막힌 지점을 먼저 듣고, 과제를 실행 가능한 단계로 나누어 설명하겠습니다. 답을 전달하는 데 그치지 않고 어떤 입력이 필요하며 무엇을 확인해야 하는지 함께 살피겠습니다. 광고홍보에서 익힌 시장·타깃 이해와 AI 구현 경험을 결합해, 학습자가 자신의 목적에 맞는 활용 방법을 찾도록 돕는 AX 실무자로 성장하겠습니다.",
 ];
 
@@ -177,9 +174,9 @@ const STRENGTH_SECTIONS = [
   {
     title: "[ 학습의 병목을 찾아 작업 순서를 정리합니다 ]",
     paragraphs: [
-      "동기·후배들이 시험과 과제를 준비하며 AI를 활용하는 과정에서 토큰 낭비와 판단의 위임이 반복되는 모습을 보았습니다. 저는 작업 흐름을 직접 설명하고 AI에게 제공할 지침서를 작성하는 방식으로 도왔습니다. 사용자가 해야 할 일을 순서대로 정리하고, AI에게 맡길 작업을 분명하게 전달하도록 지원한 경험입니다.",
+      "동기·후배들이 시험과 과제를 준비하며 AI를 활용하는 과정에서 토큰 낭비와 판단의 위임이 반복되는 모습을 보았습니다. 저는 작업 흐름을 직접 설명하며 사용자가 해야 할 일을 순서대로 정리하고, AI에게 맡길 작업을 분명하게 전달하도록 지원했습니다.",
       "이 경험에서 얻은 관점은 질문에 답하기 전에 학습자가 어떤 과제를 해결하려는지 파악해야 한다는 것입니다. 같은 기능을 사용하더라도 목적과 진행 단계에 따라 필요한 설명은 달라질 수 있습니다. 보조강사로 참여한다면 학습자가 시도한 과정과 어려움을 듣고, 문제를 과제 이해·입력 구성·실행·결과 검토 단계로 나누어 살피겠습니다.",
-      "설명이 끝난 뒤에는 학습자가 다음에 할 일을 자신의 말로 정리할 수 있도록 돕겠습니다. 반복해서 참고해야 하는 내용은 간단한 지침으로 정리하고, AI에 전달할 조건과 사람이 확인할 항목을 구분하겠습니다. 제가 해왔던 워크플로우 지원을 실습 현장의 학습 지원으로 이어가고 싶습니다.",
+      "설명이 끝난 뒤에는 학습자가 다음에 할 일을 자신의 말로 정리할 수 있도록 돕겠습니다. 반복해서 참고해야 하는 내용은 간단한 체크리스트로 정리하고, AI에 전달할 조건과 사람이 확인할 항목을 구분하겠습니다. 제가 해왔던 워크플로우 지원을 실습 현장의 학습 지원으로 이어가고 싶습니다.",
     ],
   },
   {
@@ -218,21 +215,15 @@ export default function ResumePage() {
     >
       <Minimap />
 
-      <div className="mx-auto max-w-[880px]">
-        {/* 상단 네비게이션 + 인쇄/PDF 버튼 */}
-        <header className="print-hide mb-8 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
-            <Link
-              href="/"
-              className="inline-flex items-center gap-1.5 text-sm transition-opacity hover:opacity-65"
-              style={{ color: "var(--colors-gray11)" }}
+      <div className="mx-auto max-w-[920px]">
+        {/* 상단 인쇄/PDF 버튼 */}
+        <header className="print-hide mb-4 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <span
+              className="text-xs font-medium uppercase tracking-[0.12em]"
+              style={{ color: "var(--accent-text)", fontFamily: "var(--fonts-mono)" }}
             >
-              <ArrowLeft className="h-4 w-4" />
-              <span>홈</span>
-            </Link>
-            <span style={{ color: "var(--colors-gray6)" }}>/</span>
-            <span className="text-sm font-medium" style={{ color: "var(--colors-gray12)" }}>
-              이력서 · 자기소개서 (5 Pages)
+              OFFICIAL RESUME &amp; COVER LETTER
             </span>
           </div>
 
@@ -257,10 +248,14 @@ export default function ResumePage() {
           </div>
         </header>
 
-        {/* 섹션 바로가기 목차 */}
+        {/* sticky 섹션 바로가기 목차 (스크롤해도 상단 헤더 아래에 고정 유지) */}
         <nav
           aria-label="이력서 섹션 바로가기"
-          className="print-hide mb-6 flex flex-wrap gap-2"
+          className="print-hide sticky top-14 z-30 -mx-2 mb-6 flex flex-wrap gap-1.5 border-b px-2 py-3 backdrop-blur-md"
+          style={{
+            borderColor: "var(--colors-gray4)",
+            backgroundColor: "color-mix(in srgb, var(--colors-gray1) 88%, transparent)",
+          }}
         >
           {TOC.map((item) => (
             <a
@@ -282,29 +277,19 @@ export default function ResumePage() {
         <article className="py-4">
           {/* PAGE 1: 기본 프로필 & 한 줄 소개 */}
           <section
-            className="flex flex-col-reverse gap-6 border-b pb-8 sm:flex-row sm:items-start sm:justify-between"
+            className="flex flex-col-reverse gap-6 border-b pb-10 sm:flex-row sm:items-start sm:justify-between"
             style={{ borderColor: "var(--colors-gray6)" }}
           >
             <div>
-              <p
-                className="text-xs font-medium uppercase tracking-[0.14em]"
-                style={{ color: "var(--accent-text)", fontFamily: "var(--fonts-mono)" }}
-              >
+              <p className="t-eyebrow uppercase">
                 모두의연구소 · {PROFILE.context.replace("모두의연구소 ", "")}
               </p>
-              <div className="mt-2 flex flex-wrap items-baseline gap-3">
-                <h1 className="text-3xl font-medium tracking-[-0.03em] sm:text-4xl">
-                  {PROFILE.name}
-                </h1>
-                <span
-                  className="text-base font-medium"
-                  style={{ color: "var(--colors-gray11)", fontFamily: "var(--fonts-mono)" }}
-                >
-                  {PROFILE.birthDate}
-                </span>
+              <div className="mt-2.5 flex flex-wrap items-baseline gap-3">
+                <h1 className="t-h1">{PROFILE.name}</h1>
+                <span className="t-meta">{PROFILE.birthDate}</span>
               </div>
 
-              <div className="mt-4 flex flex-col gap-1.5 text-sm" style={{ color: "var(--colors-gray11)" }}>
+              <div className="mt-4 flex flex-col gap-1.5 text-sm font-medium" style={{ color: "var(--text-body)" }}>
                 <a
                   href={`mailto:${PROFILE.email}`}
                   className="inline-flex items-center gap-2 transition-opacity hover:opacity-75"
@@ -337,89 +322,78 @@ export default function ResumePage() {
           </section>
 
           {/* 한 줄 소개 */}
-          <section className="border-b py-7" style={{ borderColor: "var(--colors-gray6)" }}>
-            <h2 className="text-lg font-medium tracking-[-0.02em] sm:text-xl">
+          <section className="border-b py-9" style={{ borderColor: "var(--colors-gray6)" }}>
+            <h2 className="t-h2">
               기획의 요구를 AI 기반 작업 흐름과 도구로 구체화합니다.
             </h2>
-            <p className="mt-2.5 text-sm leading-relaxed sm:text-base" style={{ color: "var(--colors-gray11)" }}>
+            <p className="t-body mt-3 max-w-[700px]">
               광고홍보의 시장·타깃 이해를 바탕으로 문제를 정의하고, AI 코딩 도구로 필요한 기능을 구현합니다.
-              학습 과정의 병목을 설명과 AI용 지침서로 풀어내는 경험을 쌓고 있습니다.
+              학습 과정의 병목을 명확한 작업 흐름과 검증 기준으로 풀어내는 경험을 쌓고 있습니다.
             </p>
           </section>
 
           {/* 1. 학력사항 */}
-          <section id="education" className="border-b py-8" style={{ borderColor: "var(--colors-gray6)" }}>
-            <h2
-              className="text-xs font-medium uppercase tracking-[0.14em]"
-              style={{ color: "var(--colors-gray9)", fontFamily: "var(--fonts-mono)" }}
-            >
-              01 · 학력사항 (Education)
-            </h2>
-            <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-baseline sm:justify-between">
+          <section id="education" className="border-b py-10" style={{ borderColor: "var(--colors-gray6)" }}>
+            <div className="t-eyebrow uppercase">01 · EDUCATION</div>
+            <h2 className="t-h2 mt-1.5">학력사항</h2>
+            <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:items-baseline sm:justify-between">
               <div>
-                <h3 className="text-lg font-medium">단국대학교</h3>
-                <p className="mt-0.5 text-sm" style={{ color: "var(--colors-gray11)" }}>
-                  광고홍보전공
-                </p>
-                <p
-                  className="mt-1.5 text-sm font-medium"
-                  style={{ color: "var(--colors-gray12)", fontFamily: "var(--fonts-mono)" }}
-                >
+                <h3 className="t-h3">{PROFILE.school}</h3>
+                <p className="mt-1.5 text-sm font-semibold" style={{ color: "var(--text-body)" }}>
                   {PROFILE.gpa}
                 </p>
               </div>
-              <span
-                className="text-xs font-medium"
-                style={{ color: "var(--colors-gray11)", fontFamily: "var(--fonts-mono)" }}
-              >
-                {PROFILE.graduation}
-              </span>
+              <span className="t-meta">{PROFILE.graduation}</span>
+            </div>
+
+            <div className="mt-7 border-t pt-6" style={{ borderColor: "var(--colors-gray4)" }}>
+              <h3 className="text-sm font-bold" style={{ color: "var(--colors-gray12)" }}>
+                전공 협업 · 팀 수상 (2023)
+              </h3>
+              <ul className="mt-3 space-y-2.5 text-sm">
+                {AWARDS.map((award) => (
+                  <li key={award.title} className="flex flex-wrap items-baseline justify-between gap-2">
+                    <span className="font-semibold" style={{ color: "var(--colors-gray12)" }}>
+                      {award.title}
+                    </span>
+                    <span className="t-meta">{award.meta}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
           </section>
 
           {/* 2. 대표 · 주요 프로젝트 */}
-          <section id="projects" className="border-b py-8" style={{ borderColor: "var(--colors-gray6)" }}>
-            <h2
-              className="text-xs font-medium uppercase tracking-[0.14em]"
-              style={{ color: "var(--colors-gray9)", fontFamily: "var(--fonts-mono)" }}
-            >
-              02 · 대표 및 주요 프로젝트 (Featured &amp; Core Projects)
-            </h2>
-            <div className="mt-5 space-y-6">
+          <section id="projects" className="border-b py-10" style={{ borderColor: "var(--colors-gray6)" }}>
+            <div className="t-eyebrow uppercase">02 · FEATURED &amp; CORE PROJECTS</div>
+            <h2 className="t-h2 mt-1.5">대표 및 주요 프로젝트</h2>
+            <div className="mt-6 space-y-7">
               {CORE_PROJECTS.map((project, idx) => (
                 <div
                   key={project.title}
-                  className={idx > 0 ? "border-t pt-6" : ""}
+                  className={idx > 0 ? "print-avoid-break border-t pt-7" : "print-avoid-break"}
                   style={{ borderColor: "var(--colors-gray4)" }}
                 >
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <Link
                       href={project.href}
-                      className="inline-flex items-center gap-1.5 text-base font-medium hover:underline sm:text-lg"
+                      className="t-h3 inline-flex items-center gap-1.5 hover:underline"
                     >
                       <span>{project.title}</span>
                       <ArrowUpRight className="print-hide h-4 w-4" style={{ color: "var(--colors-gray9)" }} />
                     </Link>
-                    <span
-                      className="text-xs"
-                      style={{ color: "var(--colors-gray11)", fontFamily: "var(--fonts-mono)" }}
-                    >
-                      {project.badge}
-                    </span>
+                    <span className="t-meta">{project.badge}</span>
                   </div>
-                  <p
-                    className="mt-1 text-xs"
-                    style={{ color: "var(--accent-text)", fontFamily: "var(--fonts-mono)" }}
-                  >
+                  <p className="mt-1.5 text-xs font-semibold" style={{ color: "var(--accent-text)" }}>
                     {project.stack}
                   </p>
-                  <ul className="mt-3 space-y-1.5 text-sm leading-relaxed" style={{ color: "var(--colors-gray11)" }}>
+                  <ul className="t-body mt-3.5 max-w-[700px] space-y-2 text-[15px]">
                     {project.bullets.map((b) => (
-                      <li key={b.text} className="flex gap-2">
+                      <li key={b.text} className="flex gap-2.5">
                         <span style={{ color: "var(--colors-gray9)" }}>•</span>
                         <span>
                           {"label" in b && b.label ? (
-                            <strong className="mr-1.5 font-medium" style={{ color: "var(--colors-gray12)" }}>
+                            <strong className="mr-1.5 font-bold" style={{ color: "var(--colors-gray12)" }}>
                               {b.label}
                             </strong>
                           ) : null}
@@ -433,80 +407,46 @@ export default function ResumePage() {
             </div>
           </section>
 
-          {/* 3. 멀티 툴 & 3D 모델링 역량 (Blender MCP 등) */}
-          <section id="capabilities" className="border-b py-8" style={{ borderColor: "var(--colors-gray6)" }}>
-            <h2
-              className="text-xs font-medium uppercase tracking-[0.14em]"
-              style={{ color: "var(--colors-gray9)", fontFamily: "var(--fonts-mono)" }}
-            >
-              03 · 멀티 툴 · 3D 모델링 역량 (Blender MCP &amp; Workflows)
-            </h2>
-            <div className="mt-5 grid gap-6 sm:grid-cols-2">
+          {/* 3. 멀티 툴 & 3D 모델링 역량 (단일 열) */}
+          <section id="capabilities" className="border-b py-10" style={{ borderColor: "var(--colors-gray6)" }}>
+            <div className="t-eyebrow uppercase">03 · CAPABILITIES &amp; WORKFLOWS</div>
+            <h2 className="t-h2 mt-1.5">멀티 툴 · 3D 모델링 역량</h2>
+            <div className="mt-6 divide-y border-t" style={{ borderColor: "var(--colors-gray4)" }}>
               {CAPABILITY_GROUPS.map((cap) => (
                 <div
                   key={cap.title}
-                  className="border-t pt-4"
+                  className="py-5"
                   style={{ borderColor: "var(--colors-gray4)" }}
                 >
-                  <div className="text-sm font-medium" style={{ color: "var(--colors-gray12)" }}>
-                    {cap.title}
-                  </div>
-                  <p className="mt-1.5 text-xs leading-relaxed" style={{ color: "var(--colors-gray11)" }}>
-                    {cap.desc}
-                  </p>
-                  <div className="mt-2.5 flex flex-wrap gap-1.5">
-                    {cap.items.map((tool) => (
-                      <span
-                        key={tool}
-                        className="rounded-md px-2 py-0.5 text-[11px]"
-                        style={{
-                          backgroundColor: "var(--colors-gray4)",
-                          color: "var(--colors-gray12)",
-                          fontFamily: "var(--fonts-mono)",
-                        }}
-                      >
-                        {tool}
-                      </span>
-                    ))}
-                  </div>
+                  <h3 className="t-h3">{cap.title}</h3>
+                  <p className="t-body mt-2 max-w-[700px] text-[15px]">{cap.desc}</p>
+                  <p className="t-meta mt-2.5">{cap.items.join(" · ")}</p>
                 </div>
               ))}
             </div>
           </section>
 
           {/* 4. 학습 지원 활동 (Page 2) */}
-          <section id="support" className="border-b py-8" style={{ borderColor: "var(--colors-gray6)" }}>
-            <h2
-              className="text-xs font-medium uppercase tracking-[0.14em]"
-              style={{ color: "var(--colors-gray9)", fontFamily: "var(--fonts-mono)" }}
-            >
-              04 · 학습 지원 활동 (Learning Support)
-            </h2>
-            <div className="mt-5 space-y-5">
+          <section id="support" className="border-b py-10" style={{ borderColor: "var(--colors-gray6)" }}>
+            <div className="t-eyebrow uppercase">04 · LEARNING SUPPORT</div>
+            <h2 className="t-h2 mt-1.5">학습 지원 활동</h2>
+            <div className="mt-6 space-y-6">
               {SUPPORT_ACTIVITIES.map((act, idx) => (
                 <div
                   key={act.title}
-                  className={idx > 0 ? "border-t pt-5" : ""}
+                  className={idx > 0 ? "border-t pt-6" : ""}
                   style={{ borderColor: "var(--colors-gray4)" }}
                 >
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <h3 className="text-base font-medium">{act.title}</h3>
-                    <span
-                      className="text-xs"
-                      style={{ color: "var(--colors-gray11)", fontFamily: "var(--fonts-mono)" }}
-                    >
-                      {act.badge}
-                    </span>
+                    <h3 className="t-h3">{act.title}</h3>
+                    <span className="t-meta">{act.badge}</span>
                   </div>
-                  <p
-                    className="mt-1 text-xs"
-                    style={{ color: "var(--accent-text)", fontFamily: "var(--fonts-mono)" }}
-                  >
+                  <p className="mt-1 text-xs font-semibold" style={{ color: "var(--accent-text)" }}>
                     {act.meta}
                   </p>
-                  <ul className="mt-2.5 space-y-1 text-sm leading-relaxed" style={{ color: "var(--colors-gray11)" }}>
+                  <ul className="t-body mt-3 max-w-[700px] space-y-1.5 text-[15px]">
                     {act.bullets.map((b) => (
-                      <li key={b} className="flex gap-2">
+                      <li key={b} className="flex gap-2.5">
                         <span style={{ color: "var(--colors-gray9)" }}>•</span>
                         <span>{b}</span>
                       </li>
@@ -517,41 +457,30 @@ export default function ResumePage() {
             </div>
           </section>
 
-          {/* 5. 데이터 분석·기획 프로젝트 (Page 3 · Colab 6건) */}
-          <section id="data" className="border-b py-8" style={{ borderColor: "var(--colors-gray6)" }}>
-            <h2
-              className="text-xs font-medium uppercase tracking-[0.14em]"
-              style={{ color: "var(--colors-gray9)", fontFamily: "var(--fonts-mono)" }}
-            >
-              05 · 데이터 분석 · 기획 프로젝트 (Google Colab · 6건)
-            </h2>
-            <div className="mt-5 grid gap-6 sm:grid-cols-2">
+          {/* 5. 데이터 분석·기획 프로젝트 (Page 3 · Colab 6건 — 단일 열) */}
+          <section id="data" className="border-b py-10" style={{ borderColor: "var(--colors-gray6)" }}>
+            <div className="t-eyebrow uppercase">05 · GOOGLE COLAB (6 PROJECTS)</div>
+            <h2 className="t-h2 mt-1.5">데이터 분석 · 기획 프로젝트</h2>
+            <div className="mt-6 divide-y border-t" style={{ borderColor: "var(--colors-gray4)" }}>
               {DATA_PROJECTS.map((item) => (
                 <a
                   key={item.title}
                   href={item.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group border-t pt-4 transition-opacity hover:opacity-80"
+                  className="group block py-5 transition-opacity hover:opacity-80"
                   style={{ borderColor: "var(--colors-gray4)" }}
                 >
                   <div className="flex items-start justify-between gap-2">
-                    <h3 className="text-sm font-medium group-hover:underline sm:text-base">
-                      {item.title}
-                    </h3>
+                    <h3 className="t-h3 group-hover:underline">{item.title}</h3>
                     <ArrowUpRight className="h-4 w-4 shrink-0" style={{ color: "var(--colors-gray9)" }} />
                   </div>
-                  <div
-                    className="mt-1 flex flex-wrap items-center gap-2 text-[11px]"
-                    style={{ color: "var(--accent-text)", fontFamily: "var(--fonts-mono)" }}
-                  >
-                    <span>{item.badge}</span>
-                    <span style={{ color: "var(--colors-gray9)" }}>·</span>
-                    <span style={{ color: "var(--colors-gray11)" }}>{item.stack}</span>
-                  </div>
-                  <ul className="mt-2.5 space-y-1 text-xs leading-relaxed" style={{ color: "var(--colors-gray11)" }}>
+                  <p className="t-meta mt-1">
+                    <span style={{ color: "var(--accent-text)" }}>{item.badge}</span> · {item.stack}
+                  </p>
+                  <ul className="t-body mt-2.5 max-w-[700px] space-y-1.5 text-[15px]">
                     {item.bullets.map((b) => (
-                      <li key={b} className="flex gap-1.5">
+                      <li key={b} className="flex gap-2">
                         <span style={{ color: "var(--colors-gray9)" }}>•</span>
                         <span>{b}</span>
                       </li>
@@ -563,17 +492,13 @@ export default function ResumePage() {
           </section>
 
           {/* 6. 지원동기 (Page 4 전문) */}
-          <section id="motivation" className="border-b py-8" style={{ borderColor: "var(--colors-gray6)" }}>
-            <h2
-              className="text-xs font-medium uppercase tracking-[0.14em]"
-              style={{ color: "var(--colors-gray9)", fontFamily: "var(--fonts-mono)" }}
-            >
-              06 · 지원동기 (Statement of Purpose)
-            </h2>
-            <h3 className="mt-4 text-lg font-medium tracking-[-0.02em]">
-              [ 함께 배우는 경험을 AX 학습 지원으로 이어가겠습니다 ]
+          <section id="motivation" className="border-b py-10" style={{ borderColor: "var(--colors-gray6)" }}>
+            <div className="t-eyebrow uppercase">06 · STATEMENT OF PURPOSE</div>
+            <h2 className="t-h2 mt-1.5">지원동기</h2>
+            <h3 className="t-h3 mt-6">
+              함께 배우는 경험을 AX 학습 지원으로 이어가겠습니다
             </h3>
-            <div className="mt-4 space-y-4 text-sm leading-[1.85] sm:text-[15px]" style={{ color: "var(--colors-gray11)" }}>
+            <div className="t-body mt-4 max-w-[700px] space-y-5">
               {MOTIVATION_PARAGRAPHS.map((p) => (
                 <p key={p}>{p}</p>
               ))}
@@ -581,23 +506,14 @@ export default function ResumePage() {
           </section>
 
           {/* 7. 직무상 강점 (Page 5 전문) */}
-          <section id="strengths" className="pt-8">
-            <h2
-              className="text-xs font-medium uppercase tracking-[0.14em]"
-              style={{ color: "var(--colors-gray9)", fontFamily: "var(--fonts-mono)" }}
-            >
-              07 · 직무상 강점 (Core Strengths)
-            </h2>
-            <div className="mt-5 space-y-8">
+          <section id="strengths" className="pt-10">
+            <div className="t-eyebrow uppercase">07 · CORE STRENGTHS</div>
+            <h2 className="t-h2 mt-1.5">직무상 강점</h2>
+            <div className="mt-7 space-y-10">
               {STRENGTH_SECTIONS.map((sec) => (
-                <div key={sec.title}>
-                  <h3 className="text-base font-medium tracking-[-0.02em] sm:text-lg">
-                    {sec.title}
-                  </h3>
-                  <div
-                    className="mt-3 space-y-3.5 text-sm leading-[1.85] sm:text-[15px]"
-                    style={{ color: "var(--colors-gray11)" }}
-                  >
+                <div key={sec.title} className="print-avoid-break">
+                  <h3 className="t-h3">{sec.title}</h3>
+                  <div className="t-body mt-3.5 max-w-[700px] space-y-4">
                     {sec.paragraphs.map((p) => (
                       <p key={p}>{p}</p>
                     ))}

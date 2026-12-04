@@ -2,20 +2,21 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { PROFILE } from "@/data/dongyeong";
 import svgs from "@/data/svgs.json";
 import { Minimap, MINIMAP_TRACKER_MAX_X } from "@/components/Minimap";
 
 const FRAME_W = 1200;
 const FRAME_H = 720;
 const STEP = 1240; // rauno.me 실제 프레임 간격 (1200 + 40)
-const TOTAL_FRAMES = 6;
-const MAX_SCROLL = (TOTAL_FRAMES - 1) * STEP; // 6200px
+const TOTAL_FRAMES = 8;
+const MAX_SCROLL = (TOTAL_FRAMES - 1) * STEP; // 8680px
 
-// slide 시트별 최대 이동량(px): 1=About, 2=Work, 3=Resume
+// rauno-index.js 실제 slide 시트별 최대 이동량(px)
 const SLIDE_CONFIG: Record<number, number> = {
-  1: 527,
-  2: 460,
-  3: 720,
+  1: 527, // AX (DD + 주황 원)
+  2: 330, // Craft
+  4: 1373, // Projects
 };
 
 function clamp(v: number, min: number, max: number) {
@@ -43,7 +44,7 @@ function stepSpring(
 }
 
 // React 리렌더 0회 · 리플로우 0회 · 네이티브 120Hz 트랙패드 스크롤 기반의 rauno.me 최적화 구현입니다.
-export default function RaunoCloneHome() {
+export default function DongyeongCloneHome() {
   const [debug, setDebug] = useState(false);
   const [copied, setCopied] = useState(false);
 
@@ -61,7 +62,7 @@ export default function RaunoCloneHome() {
   const slideSprings = useRef<Record<number, { x: number; v: number }>>({
     1: { x: 0, v: 0 },
     2: { x: 0, v: 0 },
-    3: { x: 0, v: 0 },
+    4: { x: 0, v: 0 },
   });
   const rafRef = useRef<number>(0);
   const lastTimeRef = useRef<number>(0);
@@ -289,62 +290,36 @@ export default function RaunoCloneHome() {
               <div className="rauno-frame" data-variant="main" style={{ left: 0 }}>
                 <div className="rauno-sheet rauno-main">
                   <div className="rauno-circle-yellow" aria-hidden="true" />
-                  <div style={{ position: "relative", zIndex: 1 }}>
-                    <h1 style={{ margin: 0 }}>
-                      <span className="rauno-clip">
-                        <span
-                          style={{
-                            fontSize: "148px",
-                            lineHeight: 1.0,
-                            letterSpacing: "-0.045em",
-                            animationDelay: "0.2s",
-                          }}
-                        >
-                          Dongyeong
-                        </span>
-                      </span>
-                      <span className="rauno-clip">
-                        <span
-                          style={{
-                            fontSize: "148px",
-                            lineHeight: 1.0,
-                            letterSpacing: "-0.045em",
-                            animationDelay: "0.32s",
-                          }}
-                        >
-                          Lim
-                        </span>
-                      </span>
-                    </h1>
-                    <p
-                      className="rauno-clip"
-                      style={{ marginTop: "32px", marginBottom: 0 }}
-                    >
+                  <h1 style={{ position: "relative", zIndex: 1 }}>
+                    {[
+                      { text: "Dongyeong Lim", offset: false, delay: "0.2s" },
+                      { text: "AI · Media", offset: true, delay: "0.3s" },
+                      { text: "Design", offset: false, delay: "0.4s" },
+                      { text: "& Technology", offset: true, delay: "0.5s" },
+                      { text: "Dankook University", offset: false, delay: "0.6s" },
+                      { text: "Advertising & PR", offset: true, delay: "0.7s" },
+                    ].map((line) => (
                       <span
-                        style={{
-                          fontSize: "24px",
-                          lineHeight: 1.45,
-                          letterSpacing: "-0.015em",
-                          color: "var(--colors-gray11)",
-                          animationDelay: "0.46s",
-                        }}
+                        key={line.text}
+                        className="rauno-clip"
+                        data-offset={line.offset ? "true" : "false"}
                       >
-                        Builds AI tools and explains the workflow · Dankook Ad &amp; PR
+                        <span style={{ animationDelay: line.delay }}>{line.text}</span>
                       </span>
-                    </p>
-                  </div>
+                    ))}
+                  </h1>
                 </div>
               </div>
             </div>
 
-            {/* Frame 1 (left: 1240): About (slide max: 527px) */}
+            {/* Frame 1 (left: 1240): AX (slide max: 527px) */}
             <Link
-              href="/about"
+              href="/devouring-details"
               onClick={guardDragClick}
               className="rauno-frame"
               data-variant="slide"
               style={{ left: STEP * 1 }}
-              aria-label="About · 소개 및 학습 지원"
+              aria-label="AX"
             >
               <div
                 ref={(el) => {
@@ -352,7 +327,7 @@ export default function RaunoCloneHome() {
                 }}
                 className="rauno-label"
               >
-                About
+                AX
               </div>
               <div className="rauno-sheet">
                 <div
@@ -361,20 +336,20 @@ export default function RaunoCloneHome() {
                   }}
                   className="rauno-contents"
                 >
-                  <h3 aria-hidden="true">About</h3>
+                  <h3 aria-hidden="true">DD</h3>
                   <div className="rauno-circle-orange" />
                 </div>
               </div>
             </Link>
 
-            {/* Frame 2 (left: 2480): Work (slide max: 460px) */}
+            {/* Frame 2 (left: 2480): Craft (slide max: 330px) */}
             <Link
-              href="/work"
+              href="/craft"
               onClick={guardDragClick}
               className="rauno-frame"
               data-variant="slide"
               style={{ left: STEP * 2 }}
-              aria-label="Work · AX 프로젝트 및 제작물"
+              aria-label="Craft"
             >
               <div
                 ref={(el) => {
@@ -382,7 +357,7 @@ export default function RaunoCloneHome() {
                 }}
                 className="rauno-label"
               >
-                Work
+                Craft
               </div>
               <div className="rauno-sheet">
                 <div
@@ -391,19 +366,19 @@ export default function RaunoCloneHome() {
                   }}
                   className="rauno-contents"
                 >
-                  <h3 aria-hidden="true">Work</h3>
+                  <h3 aria-hidden="true">Craft</h3>
                 </div>
               </div>
             </Link>
 
-            {/* Frame 3 (left: 3720): Resume (About·Work와 동일한 초대형 슬라이드 타이포) */}
+            {/* Frame 3 (left: 3720): History of Software Design */}
             <Link
-              href="/resume"
+              href="/history-of-software-design"
               onClick={guardDragClick}
               className="rauno-frame"
-              data-variant="slide"
+              data-variant="default"
               style={{ left: STEP * 3 }}
-              aria-label="Resume · 이력서 및 자기소개서"
+              aria-label="History of Software Design"
             >
               <div
                 ref={(el) => {
@@ -411,44 +386,110 @@ export default function RaunoCloneHome() {
                 }}
                 className="rauno-label"
               >
-                Resume
+                History of Software Design
               </div>
               <div className="rauno-sheet">
                 <div
-                  ref={(el) => {
-                    slideRefs.current[3] = el;
-                  }}
-                  className="rauno-contents"
-                >
-                  <h3 aria-hidden="true">Resume</h3>
-                </div>
+                  className="rauno-center-svg"
+                  dangerouslySetInnerHTML={{ __html: svgs.history }}
+                />
               </div>
             </Link>
 
-            {/* Frame 4 (left: 4960): Contact */}
-            <div className="rauno-frame" data-variant="default" style={{ left: STEP * 4 }}>
+            {/* Frame 4 (left: 4960): Projects (slide max: 1373px) */}
+            <Link
+              href="/projects"
+              onClick={guardDragClick}
+              className="rauno-frame"
+              data-variant="slide"
+              style={{ left: STEP * 4 }}
+              aria-label="Projects"
+            >
               <div
                 ref={(el) => {
                   labelRefs.current[4] = el;
                 }}
                 className="rauno-label"
               >
-                Contact
+                Projects
               </div>
               <div className="rauno-sheet">
+                <div
+                  ref={(el) => {
+                    slideRefs.current[4] = el;
+                  }}
+                  className="rauno-contents"
+                >
+                  <h3 aria-hidden="true">Projects</h3>
+                </div>
+              </div>
+            </Link>
+
+            {/* Frame 5 (left: 6200): Field Notes */}
+            <Link
+              href="/notes"
+              onClick={guardDragClick}
+              className="rauno-frame"
+              data-variant="default"
+              style={{ left: STEP * 5 }}
+              aria-label="Field Notes"
+            >
+              <div
+                ref={(el) => {
+                  labelRefs.current[5] = el;
+                }}
+                className="rauno-label"
+              >
+                Field Notes
+              </div>
+              <div className="rauno-sheet">
+                <div
+                  className="rauno-center-svg"
+                  dangerouslySetInnerHTML={{ __html: svgs.fieldNotes }}
+                />
+              </div>
+            </Link>
+
+            {/* Frame 6 (left: 7440): Contact */}
+            <div className="rauno-frame" data-variant="default" style={{ left: STEP * 6 }}>
+              <div className="rauno-sheet">
                 <div className="rauno-contact">
-                  <Link href="/about" data-position="top-left" onClick={guardDragClick}>
+                  <a
+                    href="/about"
+                    data-position="top-left"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={guardDragClick}
+                  >
                     About
-                  </Link>
-                  <Link href="/work" data-position="top-right" onClick={guardDragClick}>
-                    Work
-                  </Link>
-                  <Link href="/resume" data-position="bottom-left" onClick={guardDragClick}>
+                  </a>
+                  <a
+                    href="/resume"
+                    data-position="top-right"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={guardDragClick}
+                  >
                     Resume
-                  </Link>
-                  <Link href="/contact" data-position="bottom-right" onClick={guardDragClick}>
-                    Contact
-                  </Link>
+                  </a>
+                  <a
+                    href="/work"
+                    data-position="bottom-left"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={guardDragClick}
+                  >
+                    Work
+                  </a>
+                  <a
+                    href="https://github.com/young701"
+                    data-position="bottom-right"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={guardDragClick}
+                  >
+                    GitHub
+                  </a>
                   <button type="button" onClick={handleCopyEmail} aria-label="Copy email">
                     <div className="rauno-email-stack" aria-hidden="true">
                       <span
@@ -473,12 +514,18 @@ export default function RaunoCloneHome() {
               </div>
             </div>
 
-            {/* Frame 5 (left: 6200): Thank you */}
-            <div className="rauno-frame" data-variant="default" style={{ left: STEP * 5 }}>
+            {/* Frame 7 (left: 8680): Yellow Manifesto */}
+            <div className="rauno-frame" data-variant="default" style={{ left: STEP * 7 }}>
               <div className="rauno-sheet-yellow">
-                <div className="rauno-yellow-content justify-center">
-                  <p style={{ fontSize: "148px", fontWeight: 400, letterSpacing: "-0.04em" }}>
-                    Thank you.
+                <div className="rauno-yellow-content">
+                  <p>
+                    Make it fast. <br />
+                    Make it beautiful. <br />
+                    Make it consistent. <br />
+                    Make it carefully. <br />
+                    Make it timeless. <br />
+                    Make it soulful. <br />
+                    Make it.
                   </p>
                 </div>
               </div>

@@ -17,40 +17,10 @@ const THEME_SCRIPT = `
 })();
 `;
 
-const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH || "";
-
-const FONT_CSS = `
-@font-face {
-  font-family: "X";
-  font-weight: 400;
-  font-display: swap;
-  src: url("${BASE_PATH}/dd.woff2") format("woff2");
-}
-@font-face {
-  font-family: "X";
-  font-weight: 500;
-  font-display: swap;
-  src: url("${BASE_PATH}/dd.woff2") format("woff2");
-}
-@font-face {
-  font-family: "JetBrains Mono";
-  font-weight: 400;
-  font-display: swap;
-  src: url("${BASE_PATH}/JetBrainsMono-Regular.woff2") format("woff2");
-}
-`;
-
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="ko" data-theme="light" suppressHydrationWarning>
       <head>
-        <link
-          rel="stylesheet"
-          as="style"
-          crossOrigin="anonymous"
-          href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
-        />
-        <style dangerouslySetInnerHTML={{ __html: FONT_CSS }} />
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
       <body>
