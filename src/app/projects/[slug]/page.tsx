@@ -108,7 +108,8 @@ export default async function ProjectDetailPage({
             className="mb-8 overflow-hidden rounded-xl border"
             style={{ borderColor: "var(--colors-gray6)", backgroundColor: "var(--colors-gray2)" }}
           >
-            <img src={item.image} alt={item.title} className="block w-full" />
+            <img src={item.image} alt={item.imageIsConcept ? `${item.title} 콘셉트 이미지` : item.title} className="block w-full" />
+            {item.imageIsConcept && <figcaption className="t-meta px-4 py-2">Concept</figcaption>}
           </figure>
         )}
 

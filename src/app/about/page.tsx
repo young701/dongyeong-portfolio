@@ -162,7 +162,15 @@ export default function AboutPage() {
           </section>
 
           {/* 6. 보유 역량 */}
-          <section className="my-16"><h2 className="t-h2">3D &amp; Blender</h2><a className="inline-block mt-4 underline" href={assetPath("/apps/blender/index.html")}>Open 3D ↗</a><img className="mt-6 w-full rounded-xl" src={assetPath("/assets/blender-book-front.png")} alt="기존 Blender 책 모델 렌더"/><img className="mt-4 w-full rounded-xl" src={assetPath("/assets/blender-live-workspace.png")} alt="Blender에서 직접 확인한 책 모델링 화면"/></section>
+          <section className="my-16">
+            <h2 className="t-h2">3D &amp; Blender</h2>
+            <div className="mt-4 flex flex-wrap gap-5 underline">
+              <a href={assetPath("/apps/blender/index.html?model=wonologue")}>원의독백 ↗</a>
+              <a href={assetPath("/apps/blender/index.html?model=open-book")}>Open Book ↗</a>
+            </div>
+            <figure className="mt-6"><img className="w-full rounded-xl" src={assetPath("/assets/wonologue-blender-full-v1.png")} alt="원의독백 완성형 모델과 오른쪽 속성 패널을 포함한 Blender 전체 화면"/><figcaption className="t-meta mt-2">원의독백 · Front / Spine / Back</figcaption></figure>
+            <figure className="mt-6"><img className="w-full rounded-xl" src={assetPath("/assets/open-book-blender-full-v1.png")} alt="페이지가 펼쳐진 책 모델과 오른쪽 도구 패널을 포함한 Blender 전체 화면"/><figcaption className="t-meta mt-2">Open Book · Page Curl</figcaption></figure>
+          </section>
           <section id="capabilities" style={{ marginTop: "var(--section-gap)" }}>
             <div className="t-eyebrow uppercase">05 · CAPABILITIES</div>
             <h2 className="t-h2 mt-2">Tools</h2>
@@ -175,6 +183,7 @@ export default function AboutPage() {
                   style={{ borderColor: "var(--colors-gray6)" }}
                 >
                   <h3 className="t-h3">{group.title}</h3>
+                  {!group.title.startsWith("3D") && <img className="mt-4 w-full rounded-xl" src={assetPath(`/assets/illustrations/${group.title.startsWith("AI") ? "ai" : group.title.startsWith("Build") ? "data" : "design"}-glass-v1.png`)} alt={`${group.title} 콘셉트 이미지`} loading="lazy" />}
                   <p className="t-body mt-2 max-w-[700px]">{group.desc}</p>
                   <p className="t-meta mt-2.5">{group.items.join(" · ")}</p>
                 </div>

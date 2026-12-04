@@ -26,6 +26,7 @@ export interface DongyeongProject {
   liveUrl?: string;
   repoUrl?: string;
   image?: string;
+  imageIsConcept?: boolean;
   note?: string;
   flowSteps: [string, string, string];
   narrative: {
@@ -256,6 +257,8 @@ for (let i = 0; i < 10000; i++) {
   },
   {
     slug: "poster-grid-analyzer",
+    image: assetPath("/assets/illustrations/design-glass-v1.png"),
+    imageIsConcept: true,
     liveUrl: assetPath("/apps/poster/index.html"),
     title: "포스터 그리드 분석기",
     tier: "tier2",
@@ -282,6 +285,8 @@ for (let i = 0; i < 10000; i++) {
   // ===== TIER 3: Colab 데이터 · 자동화 랩 (6건 — 3대 패턴으로 그룹화) =====
   {
     slug: "multicultural-sns-campaign",
+    image: assetPath("/assets/illustrations/ai-glass-v1.png"),
+    imageIsConcept: true,
     title: "다문화 SNS 캠페인 기획 파이프라인",
     tier: "lab",
     group: "colab",
@@ -308,6 +313,8 @@ for (let i = 0; i < 10000; i++) {
   },
   {
     slug: "youtube-culture-analysis",
+    image: assetPath("/assets/illustrations/data-glass-v1.png"),
+    imageIsConcept: true,
     title: "YouTube 댓글 · 문화 인식 분석",
     tier: "lab",
     group: "colab",
@@ -333,6 +340,8 @@ for (let i = 0; i < 10000; i++) {
   },
   {
     slug: "kbo-shorts-storyboard",
+    image: assetPath("/assets/illustrations/design-glass-v1.png"),
+    imageIsConcept: true,
     title: "KBO 숏츠 지표 · 프레임 분석 & 스토리보드",
     tier: "lab",
     group: "colab",
@@ -358,6 +367,8 @@ for (let i = 0; i < 10000; i++) {
   },
   {
     slug: "stadium-goods-planning",
+    image: assetPath("/assets/illustrations/data-glass-v1.png"),
+    imageIsConcept: true,
     title: "구장 이미지 분석 · 굿즈 · 이벤트 기획",
     tier: "lab",
     group: "colab",
@@ -383,6 +394,8 @@ for (let i = 0; i < 10000; i++) {
   },
   {
     slug: "baseball-uniform-rebranding",
+    image: assetPath("/assets/illustrations/design-glass-v1.png"),
+    imageIsConcept: true,
     title: "야구 유니폼 리브랜딩 워크플로우",
     tier: "lab",
     group: "colab",
@@ -408,6 +421,8 @@ for (let i = 0; i < 10000; i++) {
   },
   {
     slug: "drive-file-classifier",
+    image: assetPath("/assets/illustrations/ai-glass-v1.png"),
+    imageIsConcept: true,
     title: "AI 기반 Drive 파일 분류 자동화",
     tier: "lab",
     group: "colab",

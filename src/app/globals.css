@@ -1031,3 +1031,10 @@ button, input, textarea, select, code, pre, kbd, samp, svg text { font-family: v
 .rauno-clip[data-offset="true"]{margin-left:80px}.portfolio-name,.portfolio-categories,.portfolio-actions{color:var(--colors-gray12)}
 
 @keyframes fadeFrames{from{opacity:0}to{opacity:1}}
+
+/* 원본 클론의 상단 그래픽 치수·배치를 그대로 복원합니다. */
+.rauno-minimap{position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:50;display:flex;align-items:flex-end;gap:9px;}
+.rauno-minimap-line{width:1px;height:18px;background:var(--colors-gray9);transition:opacity .15s ease-in-out;}
+.rauno-minimap-tracker{position:absolute;top:0;left:0;width:30px;height:18px;border:1px solid var(--colors-gray9);background:transparent;will-change:transform;transition:background-color .2s ease,border-color .2s ease;}
+.rauno-minimap-tracker[data-active="true"]{background:var(--accent);border-color:var(--accent);}
+@media(max-width:700px){.portfolio-categories{top:94px}.dd-container{padding-top:155px}}
