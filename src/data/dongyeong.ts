@@ -77,7 +77,7 @@ export const PROFILE = {
   address: "",
   school: "단국대학교 광고홍보전공",
   graduation: "2028.02 졸업 예정",
-  gpa: "전체 학점 4.1 / 4.5 · 전공 평균 4.4 / 4.5",
+  gpa: "전체 학점 4.1 / 4.5",
   context: "모두의연구소 AX 보조강사 지원",
   githubUrl: "https://github.com/young701",
 };
@@ -132,7 +132,10 @@ export const PROJECTS: DongyeongProject[] = [
     ],
     tags: ["Python", "FastAPI", "Apify", "Gemini", "SQLite"],
     href: "/work/dashboard",
-    image: assetPath("/assets/dashboard.webp"),
+    image: assetPath("/assets/dashboard-hd.png"),
+    galleryImages: [
+      { src: assetPath("/assets/dashboard.webp"), caption: "게시물 지표 비교 · 평균/중앙값 분석 및 Gemini 브랜드 톤 제안 화면" },
+    ],
     note: "화면 속 참고 계정의 수치는 지원자 개인의 콘텐츠 성과가 아니며, 공개 게시물 데이터를 바탕으로 수집·분석·비교 구조를 설계했습니다.",
     flowSteps: ["Apify 수집 · SQLite 분리 저장", "결측치 제외 · 평균/중앙값 비교", "Gemini 브랜드 톤 제안 생성"],
     narrative: {
@@ -145,7 +148,7 @@ export const PROJECTS: DongyeongProject[] = [
   {
     slug: "3d-book-portfolio",
     coverImage: assetPath("/assets/work-covers/3d-book-portfolio-v4-modulabs.png"),
-    liveUrl: assetPath("/apps/book-portfolio/index.html"),
+    liveUrl: "https://dongyoung-media-portfolio.elegantpoppy17.chatgpt.site/#work",
     title: "3D 서평 포트폴리오",
     tier: "tier1",
     group: "build",
@@ -153,16 +156,15 @@ export const PROJECTS: DongyeongProject[] = [
     year: "2026",
     oneLiner: "실도서 30권을 책등·책날개·곡면 속지 5장의 3D 단행본 리그와 물리 던지기 인터랙션으로 구현한 웹 갤러리",
     summary:
-      "달 출판사 실도서 30권과 한국 5대 문학 출판사 섹션을 Three.js 3D 원형 갤러리와 단행본 물리 인터랙션으로 구현해 바로 체험할 수 있도록 연결한 웹 포트폴리오입니다.",
+      "달 출판사 실도서 30권의 3D 원형 갤러리, 서평 아카이브, 독서 노트 리더를 화이트 에디토리얼 톤과 물리 인터랙션으로 구현해 바로 체험할 수 있도록 연결한 웹 포트폴리오입니다.",
     details: [
-      "납작한 평면 카드 대신 책 두께, 책등(Spine), 종이 결 단면, 앞·뒤 책날개, 휘날리는 5장의 곡면 속지로 구성된 3D 단행본 리그를 Three.js로 직접 구현했습니다.",
-      "원형 링에서 책을 집어 드래그·던지기·바닥 충돌 처리 후 ‘책 정리하기’ 버튼으로 원위치 복귀하는 물리 인터랙션과 6열 아카이브 표, 책 상세 서평 뷰를 하나의 앱에 통합했습니다.",
-      "데스크톱 Raycaster 호버와 모바일 터치 기기(pointer: coarse) 자동 전면 추적·세로 스택 아카이브 분기를 구현해 어떤 기기에서도 끊김 없이 탐색할 수 있습니다.",
+      "납작한 평면 카드 대신 책 두께, 책등(Spine), 종이 결 단면, 앞·뒤 책날개, 휘날리는 5장의 곡면 속지로 구성된 3D 단행본 리그를 구현했습니다.",
+      "원형 링에서 책을 집어 드래그·던지기·바닥 충돌 처리 후 원위치 복귀하는 물리 인터랙션과 도서 인덱스·서평 리더를 하나의 정적 웹앱으로 통합했습니다.",
+      "데스크톱 3D 원형 갤러리와 모바일 터치 기기(pointer: coarse) 자동 전면 추적·세로 아카이브 분기를 구현해 어떤 기기에서도 끊김 없이 탐색할 수 있습니다.",
     ],
-    tags: ["TypeScript", "Three.js", "Vite", "WebGL", "Physics"],
+    tags: ["TypeScript", "Three.js", "WebGL", "Physics"],
     image: assetPath("/assets/book-desktop.jpg"),
     galleryImages: [
-      { src: assetPath("/assets/book-intro.jpg"), caption: "초기 로딩 커튼 시퀀스 및 타이포그래피 진입 화면" },
       { src: assetPath("/assets/book-mobile.jpg"), caption: "모바일 터치 기기 전용 세로 스택 아카이브 분기 화면" },
     ],
     flowSteps: ["3D 단행본 리그 설계", "드래그·던지기·충돌 물리", "30권 서평 아카이브 · 모바일 분기"],
@@ -281,6 +283,9 @@ export const PROJECTS: DongyeongProject[] = [
     ],
     tags: ["React", "Gemini", "SVG", "Figma 연계"],
     image: assetPath("/assets/poster-grid-screen.png"),
+    galleryImages: [
+      { src: assetPath("/assets/poster-grid-controls.png"), caption: "컬럼·행·마진·거터 수치 조정 및 Figma 출력 규격(1080×1350px) 계산 화면" },
+    ],
     flowSteps: ["포스터 이미지 업로드", "Gemini 레이아웃 격자 분해", "SVG 내보내기 · Figma 활용"],
     narrative: {
       problem: "좋은 포스터 레퍼런스를 분석할 때 여백과 단 구성을 눈으로만 어림잡으면 실제 Figma 작업으로 옮길 때 비율이 무너지기 쉬웠습니다.",

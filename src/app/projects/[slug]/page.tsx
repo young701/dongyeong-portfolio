@@ -102,32 +102,52 @@ export default async function ProjectDetailPage({
           </div>
         </header>
 
-        {/* 대표 결과 화면 */}
-        {(item.image || item.coverImage) && (
+        {/* 1) 대표 3D 비주얼 에셋 (상세 페이지 첫 이미지) */}
+        {(item.coverImage || item.image) && (
           <figure
             className="mb-6 overflow-hidden rounded-xl border"
-            style={{ borderColor: "var(--colors-gray6)", backgroundColor: "var(--colors-gray2)" }}
+            style={{ borderColor: "var(--colors-gray6)", backgroundColor: "#0a0a0c" }}
           >
-            <img src={item.image || item.coverImage} alt={!item.image ? `${item.title} 콘셉트 이미지` : `${item.title} 실제 결과 화면`} className="block w-full" />
-            <figcaption className="t-meta px-4 py-2.5">
-              {item.image ? `${item.title} · 실제 구현 결과 화면` : "Concept Cover"}
-            </figcaption>
+            <img
+              src={item.coverImage || item.image}
+              alt={`${item.title} 3D 대표 에셋`}
+              className="block w-full"
+            />
           </figure>
         )}
 
-        {/* 추가 결과 화면 갤러리 (실제 구동·작업 과정 캡처) */}
-        {item.galleryImages && item.galleryImages.length > 0 && (
-          <section className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2">
-            {item.galleryImages.map((g) => (
+        {/* 2) 실제 구현 결과 화면 및 추가 작업 캡처 */}
+        {(item.image || (item.galleryImages && item.galleryImages.length > 0)) && (
+          <section className="mb-8 space-y-4">
+            <div
+              className="text-[11px] font-medium uppercase tracking-wider"
+              style={{ color: "var(--accent-text)", fontFamily: "var(--fonts-mono)" }}
+            >
+              RESULT SCREENS · 실제 구현 결과 화면
+            </div>
+            {item.image && (
               <figure
-                key={g.src}
                 className="overflow-hidden rounded-xl border"
                 style={{ borderColor: "var(--colors-gray6)", backgroundColor: "var(--colors-gray2)" }}
               >
-                <img src={g.src} alt={g.caption} className="block aspect-[16/10] w-full object-cover" />
-                <figcaption className="t-meta px-3.5 py-2">{g.caption}</figcaption>
+                <img src={item.image} alt={`${item.title} 실제 결과 화면`} className="block w-full" />
+                <figcaption className="t-meta px-4 py-2.5">{item.title} · 실제 구현 화면</figcaption>
               </figure>
-            ))}
+            )}
+            {item.galleryImages && item.galleryImages.length > 0 && (
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                {item.galleryImages.map((g) => (
+                  <figure
+                    key={g.src}
+                    className="overflow-hidden rounded-xl border"
+                    style={{ borderColor: "var(--colors-gray6)", backgroundColor: "var(--colors-gray2)" }}
+                  >
+                    <img src={g.src} alt={g.caption} className="block max-h-[420px] w-full object-contain bg-[var(--colors-gray1)]" />
+                    <figcaption className="t-meta px-3.5 py-2">{g.caption}</figcaption>
+                  </figure>
+                ))}
+              </div>
+            )}
           </section>
         )}
 

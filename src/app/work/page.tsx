@@ -85,10 +85,10 @@ export default function WorkPage() {
   ];
 
   return (
-    <div className="min-h-screen px-4 pb-24 pt-20 sm:px-6">
+    <div className="min-h-screen px-4 pb-24 sm:px-6">
       <Minimap />
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {cards.map((card, idx) => {
           const inner = (
             <div

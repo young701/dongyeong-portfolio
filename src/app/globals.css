@@ -773,10 +773,10 @@ button, input, textarea, select, code, pre, kbd, samp, svg text { font-family: v
 .minimap-targets > * { flex: 1; min-width: 0; cursor: pointer; border: 0; background: transparent; border-radius: 2px; }
 .minimap-targets > *:hover { background: color-mix(in srgb, var(--colors-gray9) 16%, transparent); }
 .minimap-targets > *:focus-visible { outline: 2px solid var(--colors-gray12); outline-offset: 3px; }
-.dd-container { padding-top: 92px; }
-/* 상세·카테고리 페이지 전용 상단 뒤로가기 버튼 (본문 가림 방지) */
-.subpage-back-bar { position: fixed; top: 18px; left: 24px; z-index: 65; pointer-events: none; }
-.subpage-back-btn { pointer-events: auto; display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 9999px; border: 1px solid var(--colors-gray6); background: color-mix(in srgb, var(--colors-gray1) 86%, transparent); backdrop-filter: blur(10px); color: var(--colors-gray12); font-size: 13px; font-weight: 500; cursor: pointer; transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease; }
+.dd-container { padding-top: 28px; }
+/* 상세·카테고리 페이지 전용 상단 뒤로가기 버튼 (브라우저 상단바·스크롤 본문 겹침 방지) */
+.subpage-back-bar { position: relative; z-index: 65; padding: 56px 24px 0; }
+.subpage-back-btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 9999px; border: 1px solid var(--colors-gray6); background: color-mix(in srgb, var(--colors-gray1) 86%, transparent); backdrop-filter: blur(10px); color: var(--colors-gray12); font-size: 13px; font-weight: 500; cursor: pointer; transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease; }
 .subpage-back-btn:hover { transform: translateX(-2px); border-color: var(--colors-gray9); }
 /* 홈 히어로 모션 그래픽 (코랄 원 + 궤도 링 + 회전 점) */
 .rauno-hero-motion { position: absolute; inset: 0; pointer-events: none; transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1); will-change: transform; }
