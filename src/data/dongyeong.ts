@@ -77,7 +77,7 @@ export const PROFILE = {
   address: "",
   school: "단국대학교 광고홍보전공",
   graduation: "2028.02 졸업 예정",
-  gpa: "전체 학점 4.2 / 4.5 · 전공 평균 4.4 / 4.5",
+  gpa: "전체 학점 4.1 / 4.5 · 전공 평균 4.4 / 4.5",
   context: "모두의연구소 AX 보조강사 지원",
   githubUrl: "https://github.com/young701",
 };
